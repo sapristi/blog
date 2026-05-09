@@ -41,6 +41,7 @@
     render();
     overlay.style.display = 'flex';
     requestAnimationFrame(() => overlay.classList.add('is-open'));
+    document.removeEventListener('keydown', onKey);
     document.addEventListener('keydown', onKey);
   }
 
