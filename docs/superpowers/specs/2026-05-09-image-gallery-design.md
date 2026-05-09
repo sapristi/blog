@@ -26,7 +26,9 @@ Out of scope:
 
 ### Where the transform happens
 
-A new Pelican plugin runs on the `content_object_init` signal, after Markdown rendering. It uses BeautifulSoup (already a Pelican dependency via Pelican's own usage) to walk `article._content` and rewrite image runs.
+A new Pelican plugin runs on the `content_object_init` signal, after Markdown rendering. It uses BeautifulSoup with the stdlib `html.parser` backend to walk `article._content` and rewrite image runs.
+
+`beautifulsoup4` is not currently installed; this spec adds it as a runtime dependency. The site has no `requirements.txt` today, so the plugin is documented to require `pip install beautifulsoup4` and a one-line `requirements.txt` is added at the repo root listing both `pelican` and `beautifulsoup4` so the dependency is explicit.
 
 This keeps Markdown source files clean and portable. The Notion bridge writes plain `![alt](url)` and stays unaware of presentation choices.
 
@@ -60,7 +62,7 @@ This is the only bridge change.
 
 ### `site/plugins/image_gallery.py` (new)
 
-A Pelican plugin. Subscribes to `content_object_init` (and the equivalent `page_generator_write_page` if needed for pages, though pages are not used today). On each article, parses `article._content` with BeautifulSoup, walks top-level children of the body in order, identifies runs, and rewrites them.
+A Pelican plugin. Subscribes to `content_object_init` for articles. On each article, parses `article._content` with BeautifulSoup (`html.parser`), walks top-level children of the body in order, identifies runs, and rewrites them.
 
 Key responsibilities:
 
@@ -92,7 +94,7 @@ Behaviour:
 - Keyboard:
   - `Escape` closes.
   - `ArrowLeft` / `ArrowRight` navigate within the group (no-op when group size is 1).
-- Backdrop click closes.
+- Backdrop click closes (clicks on the image itself do not close).
 - Respects `prefers-reduced-motion: reduce` by skipping the fade transition.
 - The overlay is appended to `<body>` and uses `position: fixed`.
 - Does nothing if no figures are found on the page.
