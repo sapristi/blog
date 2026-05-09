@@ -20,3 +20,6 @@ MARKDOWN = {
     },
     "output_format": "html5",
 }
+
+PLUGIN_PATHS = ["plugins"]
+PLUGINS = ["image_gallery"]
