@@ -1,0 +1,138 @@
+import { Client } from "@notionhq/client";
+import { NotionToMarkdown } from "notion-to-md";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, "..");
+
+loadDotEnv(resolve(repo, ".env"));
+
+const token = required("NOTION_TOKEN");
+const pageId = required("NOTION_PAGE_ID");
+const contentDir = resolve(repo, "site/content");
+const imagesDir = resolve(contentDir, "images");
+
+const notion = new Client({ auth: token });
+const n2m = new NotionToMarkdown({ notionClient: notion });
+
+const page = await notion.pages.retrieve({ page_id: pageId });
+const { title, date } = extractMeta(page);
+
+const slug = slugify(title || pageId);
+const pageImagesDir = join(imagesDir, slug);
+
+n2m.setCustomTransformer("image", async (block) => {
+  const img = block.image;
+  if (!img) return "";
+  const caption = (img.caption ?? []).map((t) => t.plain_text).join("");
+  const alt = caption || "image";
+
+  if (img.type === "external" && img.external?.url) {
+    return `![${alt}](${img.external.url})`;
+  }
+  if (img.type !== "file" || !img.file?.url) return "";
+
+  const url = img.file.url;
+  const ext = extensionFromUrl(url) || ".png";
+  const filename = `${block.id}${ext}`;
+  const localPath = join(pageImagesDir, filename);
+
+  if (!existsSync(localPath)) {
+    mkdirSync(pageImagesDir, { recursive: true });
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`image download failed (${res.status}): ${url}`);
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    writeFileSync(localPath, buf);
+  }
+
+  return `![${alt}]({static}/images/${slug}/${filename})`;
+});
+
+const blocks = await n2m.pageToMarkdown(pageId);
+const body = n2m.toMarkdownString(blocks).parent ?? "";
+const frontMatter = [
+  "Title: " + (title || "Untitled"),
+  "Date: " + (date || new Date().toISOString().slice(0, 10)),
+  "Slug: " + slug,
+  "Status: published",
+  "",
+  "",
+].join("\n");
+
+mkdirSync(contentDir, { recursive: true });
+const outPath = resolve(contentDir, `${slug}.md`);
+writeFileSync(outPath, frontMatter + body);
+console.log(`wrote ${outPath}`);
+
+function required(name) {
+  const v = process.env[name];
+  if (!v) {
+    console.error(`Missing ${name} (set it in ${resolve(repo, ".env")})`);
+    process.exit(1);
+  }
+  return v;
+}
+
+function loadDotEnv(path) {
+  let raw;
+  try {
+    raw = readFileSync(path, "utf8");
+  } catch {
+    return;
+  }
+  for (const line of raw.split("\n")) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\s*$/i);
+    if (!m) continue;
+    let value = m[2];
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (process.env[m[1]] === undefined) process.env[m[1]] = value;
+  }
+}
+
+function extractMeta(page) {
+  const props = page.properties ?? {};
+  let title = "";
+  for (const p of Object.values(props)) {
+    if (p.type === "title") {
+      title = (p.title ?? []).map((t) => t.plain_text).join("");
+      break;
+    }
+  }
+  let date = "";
+  const datedProp = props.Date ?? props.Published ?? props.PublishedAt;
+  if (datedProp?.type === "date" && datedProp.date?.start) {
+    date = datedProp.date.start.slice(0, 10);
+  } else if (page.created_time) {
+    date = page.created_time.slice(0, 10);
+  }
+  return { title, date };
+}
+
+function extensionFromUrl(url) {
+  try {
+    const pathname = new URL(url).pathname;
+    const m = pathname.match(/\.[a-z0-9]+$/i);
+    return m ? m[0].toLowerCase() : "";
+  } catch {
+    return "";
+  }
+}
+
+function slugify(s) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80) || "untitled";
+}

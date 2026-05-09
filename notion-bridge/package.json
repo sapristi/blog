@@ -1,0 +1,14 @@
+{
+  "name": "notion-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fetches a Notion page and writes Markdown into the Pelican content directory.",
+  "scripts": {
+    "fetch": "node fetch.mjs"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.15",
+    "notion-to-md": "^3.1.9"
+  }
+}

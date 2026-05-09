@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Archives — {{ SITENAME }}{% endblock %}
+{% block content %}
+<h1>Archives</h1>
+<ol class="archive-list">
+  {% for article in dates %}
+  <li class="archive-item">
+    <time datetime="{{ article.date.isoformat() }}">{{ article.locale_date }}</time>
+    <a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

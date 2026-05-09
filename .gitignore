@@ -17,6 +17,9 @@ dist/
 build/
 _build/
 
+# Generated content (regenerated from Notion by notion-bridge)
+site/content/
+
 # Editor / OS
 .DS_Store
 .idea/
