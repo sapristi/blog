@@ -265,3 +265,95 @@ hr::before {
   margin-block-start: 4rem;
   text-align: center;
 }
+
+/* ===== Image galleries ===== */
+.gallery {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.8rem 0;
+}
+.gallery-2 { grid-template-columns: 1fr 1fr; }
+.gallery-3 { grid-template-columns: 1fr 1fr 1fr; }
+.gallery-4 { grid-template-columns: 1fr 1fr; }       /* 2x2 */
+.gallery-many { grid-template-columns: 1fr 1fr 1fr; } /* 5+ flows into more rows */
+
+.gallery figure { margin: 0; }
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+/* .gallery figcaption inherits styling from the existing .post-body figcaption rule */
+
+@media (max-width: 560px) {
+  .gallery-2,
+  .gallery-3,
+  .gallery-4,
+  .gallery-many {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Click affordance on every figure (standalone and in galleries) */
+.post-body figure { cursor: zoom-in; }
+.post-body figure img { transition: transform 0.2s ease; }
+.post-body figure:hover img { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) {
+  .post-body figure img { transition: none; }
+  .post-body figure:hover img { transform: none; }
+}
+
+/* ===== Lightbox ===== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 1000;
+  padding: 2rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.lightbox.is-open { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .lightbox { transition: none; }
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 2px;
+}
+.lightbox figcaption {
+  color: #ddd;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  text-align: center;
+  font-style: italic;
+  max-width: 48rem;
+}
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+  position: absolute;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.6rem;
+  padding: 0.6rem 0.9rem;
+  opacity: 0.8;
+  font-family: var(--font-ui);
+}
+.lightbox-close { top: 0.5rem; right: 0.8rem; }
+.lightbox-prev  { left: 0.5rem;  top: 50%; transform: translateY(-50%); }
+.lightbox-next  { right: 0.5rem; top: 50%; transform: translateY(-50%); }
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover { opacity: 1; }
