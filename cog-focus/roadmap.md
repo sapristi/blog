@@ -27,18 +27,7 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-### Theme / styling decisions
-- **Objective**: A blog that looks acceptable in 2026 — readable typography, sane mobile layout, minimal visual debt — without taking on a maintenance dependency that'll bit-rot in two years.
-- **Open questions**:
-  - Adopt a maintained community theme, or write a minimal custom theme?
-  - If community: which one passes the longevity bar (recent commits, active maintainer, low feature surface)?
-  - Scope of "acceptable": good enough for first publish, or polish now?
-- **Subtasks**:
-  - [x] Survey maintained Pelican themes | pri:high | added:2026-05-09 → most are dead (Elegant 2022, clean-blog 2020); Flex is the only viable community option (last commit Jun 2025)
-  - [x] Decide: community theme vs minimal custom | pri:high | added:2026-05-09 → custom (longevity bar is hard to meet for community Pelican themes; we own ~6 files)
-  - [x] Apply chosen theme, rebuild, structurally verify (routes/markup/CSS load 200) | pri:high | added:2026-05-09
-  - [ ] User visual review: index, article (with 23 images), archives, light+dark, narrow viewport | pri:high | added:2026-05-09
-  - [ ] Tweak typography/layout if user flags issues | pri:med | added:2026-05-09
+_No active milestone — pick the next from Upcoming._
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
@@ -60,6 +49,12 @@ Subtask format (shared everywhere):
 <!-- Format: - YYYY-MM-DD: milestone name — key takeaway or outcome -->
 <!-- Completed milestones keep their Subtasks block inline as a record of what was done. -->
 
+- 2026-05-09: **Theme / styling decisions** — Wrote a minimal in-tree custom theme (~6 files): base/index/article/archives/page templates + main.css. Pelican community-theme ecosystem is mostly abandoned (Elegant 2022, clean-blog 2020, Pneumatic gone); Flex is the only widely-used theme with recent commits but carries 1-maintainer risk. Custom won on longevity. Look-and-feel: 48rem reading column, Charter-led system-serif stack, light+dark via prefers-color-scheme, fleuron (❦) ornaments, drop cap on first paragraph, small-caps site title. Zero runtime font/CSS deps. Takeaway: for personal SSGs with a longevity bar, "write your own theme" is genuinely the lowest-maintenance path because the templating API and CSS itself don't churn.
+  - **Subtasks (record):**
+    - [x] Survey maintained Pelican themes → most dead; Flex viable but heavy
+    - [x] Decide community vs custom → custom
+    - [x] Apply theme; verify routes/markup/CSS structurally
+    - [x] User visual review + iterate (font swap to Charter, typographic decorations)
 - 2026-05-09: **Image/asset handling** — Objective hit: built HTML contains zero S3 URLs. Custom `image` transformer in `fetch.mjs` downloads Notion-hosted images to `site/content/images/<slug>/<block-id>.<ext>` (idempotent: skips if file exists). Pelican `STATIC_PATHS=['images']` + `{static}` token in markdown copies them to `output/`. 23/23 images on the test page served locally. External image URLs left untouched. Takeaway: notion-to-md's `setCustomTransformer` is the right hook for asset rewriting — keeps the bridge ~30 lines longer, no new deps.
   - **Subtasks (record):**
     - [x] Add `STATIC_PATHS = ['images']` to `pelicanconf.py`
