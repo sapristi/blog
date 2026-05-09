@@ -27,7 +27,7 @@ n2m.setCustomTransformer("image", async (block) => {
   const img = block.image;
   if (!img) return "";
   const caption = (img.caption ?? []).map((t) => t.plain_text).join("");
-  const alt = caption || "image";
+  const alt = caption;
 
   if (img.type === "external" && img.external?.url) {
     return `![${alt}](${img.external.url})`;
