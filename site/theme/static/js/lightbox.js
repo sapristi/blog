@@ -48,8 +48,14 @@
   function close() {
     if (!overlay) return;
     overlay.classList.remove('is-open');
-    overlay.style.display = 'none';
+    overlay.addEventListener('transitionend', hideOnce, { once: true });
+    setTimeout(hideOnce, 250);
     document.removeEventListener('keydown', onKey);
+  }
+
+  function hideOnce() {
+    if (!overlay || overlay.classList.contains('is-open')) return;
+    overlay.style.display = 'none';
   }
 
   function navigate(delta) {
