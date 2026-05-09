@@ -25,3 +25,4 @@ site/content/
 .idea/
 .vscode/
 *.swp
+.superpowers/
