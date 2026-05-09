@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Node (notion-to-md and friends)
+node_modules/
+
+# Common SSG build output
+_site/
+public/
+output/
+dist/
+build/
+_build/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
