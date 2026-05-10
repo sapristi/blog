@@ -40,7 +40,7 @@ wheels = [
 [[package]]
 name = "blog"
 version = "0.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "markdown" },

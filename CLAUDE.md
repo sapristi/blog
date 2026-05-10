@@ -26,17 +26,12 @@ cp .env.example .env
 ## Build & serve locally
 
 ```bash
-# 1. Pull from Notion → site/content/
-cd notion-bridge && npm run fetch
-
-# 2. Build static site
-cd ../site && rm -rf output && uv run pelican content -o output -s pelicanconf.py
-
-# 3. Serve at http://localhost:8000/
-uv run pelican --listen --port 8000 -o output
+uv run fetch    # 1. Pull from Notion → site/content/ (delegates to npm in notion-bridge/)
+uv run build    # 2. Wipe site/output and build with pelican
+uv run serve    # 3. Serve at http://localhost:8000/
 ```
 
-`uv run` re-syncs dependencies on every invocation, so changes to `pyproject.toml` are picked up automatically.
+These three commands are defined in `tasks.py` and registered as `[project.scripts]` in `pyproject.toml`. `uv run` re-syncs dependencies on every invocation, so changes to `pyproject.toml` are picked up automatically.
 
 ## Project memory
 
