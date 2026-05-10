@@ -5,7 +5,7 @@
 - Pipeline runs end-to-end **locally**, multi-post: Notion database → markdown + assets → Pelican HTML on `localhost:8000`. 5 posts in the test set; index page lists all.
 - Five milestones complete (SSG pick, image handling, theme/styling, multi-post rendering, drafts vs published) plus three ad-hoc polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
 - Drafts in Notion (`Status != "Published"`) are now filtered server-side at query time — they don't produce .md files or download images.
-- **No active milestone.** The goal's "posts appear on the live site" still has no live site — deployment is unstarted.
+- **Active milestone:** Pick deployment target + first deploy. Stack locked: GitHub Pages (project site at `sapristi.github.io/blog/`) · local build → `ghp-import` to `gh-pages` branch · default github.io subdomain · no CI. Spec: `docs/superpowers/specs/2026-05-10-deployment-design.md`.
 
 ## What works end-to-end
 1. `cd notion-bridge && npm run fetch` → wipes stale `*.md`, queries `NOTION_DATABASE_ID`, writes one `<slug>.md` per row + downloads images to `site/content/images/<slug>/`.
@@ -26,8 +26,7 @@
 - Image galleries: 1-image → standalone `<figure>`, 2/3/4+ → `gallery-2`/`gallery-3`/`gallery-4` grid, lightbox on click (←/→/Esc, fade-out).
 
 ## Top of Upcoming (in goal-utility order)
-1. **Pick deployment target + first deploy** — until done, "posts appear on live site" is unmet. This is the goal-critical next step.
-2. **One-command publish wrapper** — fetch → build → deploy.
+1. **One-command publish wrapper** — fetch → build → deploy in one command. (Trivially close once deploy lands.)
 
 ## Untriaged
 - Non-image media handling (video/file/pdf — same S3-expiry concern).

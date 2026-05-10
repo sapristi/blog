@@ -27,11 +27,22 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-_No active milestone — pick the next from Upcoming._
+**Pick deployment target + first deploy** — get `https://sapristi.github.io/blog/` live via manual `uv run deploy`. Spec: `docs/superpowers/specs/2026-05-10-deployment-design.md`.
+
+Decisions locked: GitHub Pages (project site) · `ghp-import` to `gh-pages` branch · default github.io subdomain · no CI/automation yet.
+
+### Subtasks
+- [ ] Add `ghp-import` dep + `deploy` script to `pyproject.toml` | pri:high | added:2026-05-10
+- [ ] Create `site/publishconf.py` (inherits + absolute SITEURL, RELATIVE_URLS=False) | pri:high | added:2026-05-10
+- [ ] Add `deploy()` to `tasks.py` (publish-build + `ghp-import -n -p -f -b gh-pages`) | pri:high | added:2026-05-10
+- [ ] Local dry-run: `uv run build -s publishconf.py` → grep gates 4 & 6 pass before any push | pri:high | added:2026-05-10
+- [ ] `gh repo create sapristi/blog --public --source=. --remote=origin --push` | pri:high | added:2026-05-10
+- [ ] First `uv run deploy` → creates gh-pages branch | pri:high | added:2026-05-10
+- [ ] Enable Pages: `gh api -X POST /repos/sapristi/blog/pages -f source.branch=gh-pages -f source.path=/` | pri:high | added:2026-05-10
+- [ ] Verify gates 1–7 (incl. live `curl -sI` + visual smoke) | pri:high | added:2026-05-10
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
-- [ ] Pick deployment target + first deploy — choose host (GitHub Pages / Netlify / Cloudflare Pages / self-host) and get the site live
 - [ ] One-command publish script — wrap fetch → build → deploy into a single manual command
 
 ## Untriaged
@@ -41,6 +52,7 @@ _No active milestone — pick the next from Upcoming._
 - [ ] Orphan-image cleanup on slug/page changes (currently grows monotonically) | pri:low | added:2026-05-09
 - [ ] Bridge error handling — auth/share failures dump raw Notion response objects, noisy | pri:low | added:2026-05-09
 - [ ] Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty | pri:low | added:2026-05-10
+- [ ] Auto-deploy on push to `main` via GH Actions (needs `NOTION_TOKEN` repo secret + Pelican build) — parked from deploy milestone, manual is fine for now | pri:med | added:2026-05-10
 
 ## Completed
 <!-- Append-only. Record what you learned, not just what you did. -->
