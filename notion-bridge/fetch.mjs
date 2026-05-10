@@ -10,16 +10,52 @@ const repo = resolve(here, "..");
 loadDotEnv(resolve(repo, ".env"));
 
 const token = required("NOTION_TOKEN");
-const pageId = required("NOTION_PAGE_ID");
+const databaseId = required("NOTION_DATABASE_ID");
 const contentDir = resolve(repo, "site/content");
 const imagesDir = resolve(contentDir, "images");
 
 const notion = new Client({ auth: token });
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
-const page = await notion.pages.retrieve({ page_id: pageId });
-const result = await fetchPage(notion, n2m, page, contentDir, imagesDir);
-console.log(`wrote ${result.outPath}`);
+const pages = await queryDatabase(notion, databaseId);
+let totalDownloaded = 0;
+let totalCached = 0;
+const slugs = new Map();
+
+for (const page of pages) {
+  const result = await fetchPage(notion, n2m, page, contentDir, imagesDir);
+  if (slugs.has(result.slug)) {
+    const prior = slugs.get(result.slug);
+    throw new Error(
+      `duplicate slug "${result.slug}" — pages ${prior.id} and ${result.page.id} ` +
+      `both produce this slug. Add a Slug property in Notion to disambiguate.`
+    );
+  }
+  slugs.set(result.slug, { id: result.page.id });
+  totalDownloaded += result.downloaded;
+  totalCached += result.cached;
+  console.log(`  wrote ${result.outPath}`);
+}
+
+console.log(
+  `\nwrote ${pages.length} post${pages.length === 1 ? "" : "s"} ` +
+  `(${totalDownloaded} image${totalDownloaded === 1 ? "" : "s"} downloaded, ${totalCached} cached)`
+);
+
+async function queryDatabase(notion, databaseId) {
+  const pages = [];
+  let cursor = undefined;
+  do {
+    const res = await notion.databases.query({
+      database_id: databaseId,
+      start_cursor: cursor,
+      page_size: 100,
+    });
+    pages.push(...res.results);
+    cursor = res.has_more ? res.next_cursor : undefined;
+  } while (cursor);
+  return pages;
+}
 
 async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
   const { title, date, slugOverride } = extractMeta(page);
