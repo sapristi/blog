@@ -3,7 +3,7 @@
 
 ## Where we are
 - Pipeline runs end-to-end **locally**, multi-post: Notion database → markdown + assets → Pelican HTML on `localhost:8000`. 5 posts in the test set; index page lists all.
-- Four milestones complete (SSG pick, image handling, theme/styling, multi-post rendering) plus two ad-hoc polish features (image gallery + lightbox; numbered headings + side TOC).
+- Four milestones complete (SSG pick, image handling, theme/styling, multi-post rendering) plus three ad-hoc polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
 - **No active milestone.** The goal's "posts appear on the live site" still has no live site — deployment is unstarted.
 
 ## What works end-to-end
@@ -12,7 +12,7 @@
 3. `uv run pelican --listen --port 8000 -o output` → serves it.
 
 ## Repo state (22 commits on `main`)
-- Bridge: `notion-bridge/fetch.mjs` (~180 lines) — `queryDatabase()` paginated query → loop `fetchPage()`. Per-row: extracts title/date/optional `Slug` rich-text, downloads Notion file images to `site/content/images/<slug>/<block-id>.<ext>` (idempotent), rewrites markdown to `{static}/...`. Wipes `*.md` at run start. Duplicate slugs across rows abort with both page ids named.
+- Bridge: `notion-bridge/fetch.mjs` (~210 lines) — `queryDatabase()` paginated query → loop `fetchPage()`. Per-row: extracts title/date/optional `Slug` rich-text, downloads Notion file images to `site/content/images/<slug>/<block-id>.<ext>` (idempotent), rewrites markdown to `{static}/...`. Wipes `*.md` at run start. Duplicate slugs across rows abort with both page ids named.
 - Site: custom Pelican theme + `site/plugins/image_gallery.py` (groups consecutive images into `.gallery-N` blocks via `content_object_init` + BeautifulSoup) + lightbox JS.
 - `site/content/` is gitignored — Notion stays the editorial source.
 - `.env` (gitignored) holds `NOTION_TOKEN` + `NOTION_DATABASE_ID`.

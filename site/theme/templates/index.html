@@ -4,6 +4,9 @@
   {% for article in articles_page.object_list %}
   <li class="post-list-item">
     <a class="post-list-link" href="{{ SITEURL }}/{{ article.url }}">
+      {% if article.cover %}
+      <img class="post-list-cover" src="{% if '://' in article.cover %}{{ article.cover }}{% else %}{{ SITEURL }}/{{ article.cover }}{% endif %}" alt="">
+      {% endif %}
       <time datetime="{{ article.date.isoformat() }}">{{ article.locale_date }}</time>
       <h2>{{ article.title }}</h2>
       {% if article.summary %}<p>{{ article.summary|striptags|truncate(180) }}</p>{% endif %}

@@ -81,6 +81,10 @@ async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
   let downloaded = 0;
   let cached = 0;
 
+  const cover = await fetchCover(page, pageImagesDir, slug);
+  if (cover?.downloaded) downloaded++;
+  if (cover?.cached) cached++;
+
   n2m.setCustomTransformer("image", async (block) => {
     const img = block.image;
     if (!img) return "";
@@ -115,20 +119,48 @@ async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
 
   const blocks = await n2m.pageToMarkdown(page.id);
   const body = n2m.toMarkdownString(blocks).parent ?? "";
-  const frontMatter = [
+  const fmLines = [
     "Title: " + (title || "Untitled"),
     "Date: " + (date || new Date().toISOString().slice(0, 10)),
     "Slug: " + slug,
     "Status: published",
-    "",
-    "",
-  ].join("\n");
+  ];
+  if (cover?.url) fmLines.push("Cover: " + cover.url);
+  fmLines.push("", "");
+  const frontMatter = fmLines.join("\n");
 
   mkdirSync(contentDir, { recursive: true });
   const outPath = resolve(contentDir, `${slug}.md`);
   writeFileSync(outPath, frontMatter + body);
 
   return { slug, outPath, downloaded, cached, page };
+}
+
+async function fetchCover(page, pageImagesDir, slug) {
+  const cover = page.cover;
+  if (!cover) return null;
+  if (cover.type === "external" && cover.external?.url) {
+    return { url: cover.external.url, downloaded: 0, cached: 0 };
+  }
+  if (cover.type !== "file" || !cover.file?.url) return null;
+
+  const url = cover.file.url;
+  const ext = extensionFromUrl(url) || ".jpg";
+  const filename = `cover${ext}`;
+  const localPath = join(pageImagesDir, filename);
+  const relUrl = `images/${slug}/${filename}`;
+
+  if (existsSync(localPath)) {
+    return { url: relUrl, downloaded: 0, cached: 1 };
+  }
+  mkdirSync(pageImagesDir, { recursive: true });
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`cover download failed (${res.status}): ${url}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  writeFileSync(localPath, buf);
+  return { url: relUrl, downloaded: 1, cached: 0 };
 }
 
 function required(name) {
