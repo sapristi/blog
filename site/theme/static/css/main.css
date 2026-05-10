@@ -87,22 +87,34 @@ a {
 }
 a:hover { text-decoration-thickness: 2px; }
 
-/* External-service chips — auto-attached by URL */
+/* External-service link pills — auto-attached by URL */
+a[href*="cad.onshape.com"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.15em 0.65em;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: border-color 0.15s, color 0.15s;
+}
+a[href*="cad.onshape.com"]:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
 a[href*="cad.onshape.com"]::before {
   content: "Onshape";
-  display: inline-block;
   font-family: var(--font-ui);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  background: var(--code-bg);
-  padding: 0.15em 0.55em;
-  border-radius: 2px;
-  margin-inline-end: 0.45em;
-  vertical-align: 0.12em;
-  text-decoration: none;
 }
+a[href*="cad.onshape.com"] strong { font-weight: inherit; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-body);
