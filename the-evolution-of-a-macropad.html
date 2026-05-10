@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The evolution of a macropad — Blog</title>
+  <link rel="stylesheet" href="https://sapristi.github.io/blog/theme/css/main.css">
+  <script defer src="https://sapristi.github.io/blog/theme/js/lightbox.js"></script>
+  <link href="https://sapristi.github.io/blog/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Blog Atom Feed">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-title" href="https://sapristi.github.io/blog/">Blog</a>
+    <nav class="site-nav">
+      <a href="https://sapristi.github.io/blog/archives.html">Archives</a>
+    </nav>
+  </header>
+  <main>
+<aside class="toc" aria-label="Table of contents">
+  <nav id="toc"></nav>
+</aside>
+<article class="post">
+  <header class="post-header">
+    <h1>The evolution of a macropad</h1>
+    <time datetime="2025-06-08T00:00:00+02:00">dim. 08 juin 2025</time>
+  </header>
+  <div class="post-body">
+    <figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-808c-abb4-cb98964bf5f7.png"/></figure>
+<h1 id="the-project">The project</h1>
+<p>As a music player, I am using A Raspberry Pi running <a href="https://mopidy.com/">Mopidy</a>, and also formerly <a href="https://github.com/librespot-org/librespot-java">https://github.com/librespot-org/librespot-java</a> (before I ditched Spotify for Tidal).</p>
+<p>I can control Mopidy with a web interface, but having dedicated physical buttons is always a nice to have, so I started building a macropad. This turned into a multi-step project, spanning a few years.*</p>
+<h1 id="software">Software</h1>
+<p>Since it’s very short, let’s start with the software. The macropad sends simple keystrokes (like <code>a</code>, <code>b</code>, etc). These are then interpreted by <a href="https://github.com/thkala/actkbd">https://github.com/thkala/actkbd</a> running in the background, triggering commands on the raspberry pi.</p>
+<p>I have controls for:</p>
+<ul>
+<li>volume + mute on the knob</li>
+<li>Play / pause, next, previous on the three lower buttons</li>
+<li>some various shortcuts on the 4 upper buttons ( play a specific web radio, switch between spotify and mopidy, etc).</li>
+</ul>
+<h1 id="hardware-iterations">Hardware iterations</h1>
+<h2 id="first-version-simple-geometric-shapes">First version - simple geometric shapes</h2>
+<p>This is one of the very first 3d models I made in Onshape. It is made using only simple tools, and simple shapes. There were still some challenges:</p>
+<ul>
+<li>the macropad is slightly tilted</li>
+<li>due to the top layer being rather thin, I added reinforcement under the central knob</li>
+</ul>
+<p><a href="https://cad.onshape.com/documents/bb2d970366fdffeb1bd65d02/w/ecbaa496d86557fdf7205766/e/ccdf6f2ac883bdcd53e097e2?renderMode=0&amp;uiState=686d6da9db256c61ec582814"><strong>Link to Onshape document</strong></a></p>
+<div class="gallery gallery-3"><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8000-936c-fec731dabec7.jpg"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-80c9-8b5a-c0074511aecf.png"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8054-bef8-dd28be7456af.png"/></figure></div>
+
+
+<p>Internally, there is a pro-micro running QMK, and that’s about it.</p>
+<h2 id="second-version-bezier-and-fillet">Second version - Bezier and fillet</h2>
+<p>After some more time fiddling with Onshape, I made it to Bezier curves, which is something I always loved.</p>
+<p>I still had not discovered lofts, so although the base has a nice curve as a shape, the surrounding curve at the top is made using a big-ass fillet.</p>
+<p><a href="https://cad.onshape.com/documents/68c117e034f7f4e64908e275/w/1caf64eac8c47b0700b5caa9/e/2db230e4714208d20d456746?renderMode=0&amp;uiState=686d6dc6b19a966fd4b0399f"><strong>Link to Onshape document</strong></a></p>
+<div class="gallery gallery-many"><figure><img alt="Front side" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-809b-820d-d87a6d034aed.png"/><figcaption>Front side</figcaption></figure><figure><img alt="Back side, with a magnetic usb adapter plugged into the Xiao BLE" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-80e4-a598-ee2161cc333a.jpg"/><figcaption>Back side, with a magnetic usb adapter plugged into the Xiao BLE</figcaption></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8003-9dbb-d9b0a03ecbbc.png"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8074-997e-f354bbd70ac0.png"/></figure><figure><img alt="The internals" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8025-bea0-c8930b390fbc.jpg"/><figcaption>The internals</figcaption></figure></div>
+
+
+
+
+<p>I also made it wireless, using a Xiao BLE. See <a href="https://github.com/sapristi/zmk_blob_shield">https://github.com/sapristi/zmk_blob_shield</a> for the zmk shield.</p>
+<h2 id="third-version-the-power-of-loft">Third version - the power of Loft</h2>
+<p>This new version holds several improvements:</p>
+<ul>
+<li>The whole body is now curved, using a nice Loft</li>
+<li>The keys are tilted - I’m not fully sure how this will come out yet, especially in the back</li>
+<li>There is a dedicated holder for the Xiao BLE, so that it does not wander around</li>
+<li>a slot for a power switch</li>
+</ul>
+<p><a href="https://cad.onshape.com/documents/543d16f3abcb9639a474de48/w/d97836448448c0bb71559428/e/40a94eb086b377a40b9f039c?configuration=Show_keycaps%3Dfalse%3Bencode_hole_d%3D0.039%2Bmeter&amp;renderMode=0&amp;uiState=686d761451a91b1f8909d2f4"><strong>Link to Onshape document</strong></a></p>
+<div class="gallery gallery-many"><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/2a59ced7-55e9-8063-85ea-cc1a8d34966d.jpg"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8043-8825-e3ead65c0405.png"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/2a59ced7-55e9-80ca-9519-d28040655cf8.jpg"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8070-ad15-c56f7ecb7dff.jpg"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-807a-b987-d9630bcb8bf8.jpg"/></figure><figure><img alt="" src="https://sapristi.github.io/blog/images/the-evolution-of-a-macropad/22a9ced7-55e9-8080-9c31-c8181cea19fa.jpg"/></figure></div>
+
+
+
+
+
+  </div>
+  <nav class="post-nav" aria-label="Post navigation">
+    <div class="post-nav-prev">
+      <a href="https://sapristi.github.io/blog/tentative-d-etagere-art-nouveau.html" rel="prev">
+        <span class="post-nav-label">← Previous</span>
+        <span class="post-nav-title">Tentative d’étagère art nouveau</span>
+      </a>
+    </div>
+    <a class="post-nav-top" href="#top">↑ Top</a>
+    <div class="post-nav-next">
+      <a href="https://sapristi.github.io/blog/autre-etagere-autre-style.html" rel="next">
+        <span class="post-nav-label">Next →</span>
+        <span class="post-nav-title">Autre étagère, autre style</span>
+      </a>
+    </div>
+  </nav>
+</article>
+<script defer src="https://sapristi.github.io/blog/theme/js/toc.js"></script>
+  </main>
+  <footer class="site-footer">
+    <p>&copy; Mathias Millet</p>
+  </footer>
+</body>
+</html>
