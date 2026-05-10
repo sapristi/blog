@@ -23,4 +23,4 @@ MARKDOWN = {
 }
 
 PLUGIN_PATHS = ["plugins"]
-PLUGINS = ["image_gallery"]
+PLUGINS = ["image_gallery", "neighbors"]

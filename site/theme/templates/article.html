@@ -12,6 +12,25 @@
   <div class="post-body">
     {{ article.content }}
   </div>
+  <nav class="post-nav" aria-label="Post navigation">
+    <div class="post-nav-prev">
+      {% if article.prev_article %}
+      <a href="{{ SITEURL }}/{{ article.prev_article.url }}" rel="prev">
+        <span class="post-nav-label">← Previous</span>
+        <span class="post-nav-title">{{ article.prev_article.title }}</span>
+      </a>
+      {% endif %}
+    </div>
+    <a class="post-nav-top" href="#top">↑ Top</a>
+    <div class="post-nav-next">
+      {% if article.next_article %}
+      <a href="{{ SITEURL }}/{{ article.next_article.url }}" rel="next">
+        <span class="post-nav-label">Next →</span>
+        <span class="post-nav-title">{{ article.next_article.title }}</span>
+      </a>
+      {% endif %}
+    </div>
+  </nav>
 </article>
 <script defer src="{{ SITEURL }}/theme/js/toc.js"></script>
 {% endblock %}
