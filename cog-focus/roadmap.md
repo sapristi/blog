@@ -27,11 +27,15 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-_No active milestone — pick the next from Upcoming._
+**Multi-post rendering** — render a small set of Notion pages with an index/listing page (probably from a Notion database, not a single page id).
+
+Why this next: the goal is "posts (plural) appear on the live site"; right now the bridge only handles a single `NOTION_PAGE_ID`. Without this, drafts handling, deployment, and the publish wrapper all sit on top of a single-post pipeline. Pairs naturally with the drafts milestone (database queries are the same shape).
+
+### Subtasks
+<!-- Filled in after brainstorming. -->
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
-- [ ] Multi-post rendering — render a small set of Notion pages with an index/listing page (probably from a Notion database, not a single page id)
 - [ ] Drafts vs published handling — distinguish draft and published posts in Notion, only publish the latter
 - [ ] Theme / styling decisions — pick or adapt a theme; default `notmyidea` is dated
 - [ ] Pick deployment target + first deploy — choose host (GitHub Pages / Netlify / Cloudflare Pages / self-host) and get the site live
