@@ -8,15 +8,15 @@
 
 ## What works end-to-end
 1. `cd notion-bridge && npm run fetch` → wipes stale `*.md`, queries `NOTION_DATABASE_ID`, writes one `<slug>.md` per row + downloads images to `site/content/images/<slug>/`.
-2. `cd site && rm -rf output && ../.venv/bin/pelican content -o output -s pelicanconf.py` → builds with custom theme + gallery plugin.
-3. `pelican --listen --port 8000 -o output` → serves it.
+2. `cd site && rm -rf output && uv run pelican content -o output -s pelicanconf.py` → builds with custom theme + gallery plugin.
+3. `uv run pelican --listen --port 8000 -o output` → serves it.
 
 ## Repo state (22 commits on `main`)
 - Bridge: `notion-bridge/fetch.mjs` (~180 lines) — `queryDatabase()` paginated query → loop `fetchPage()`. Per-row: extracts title/date/optional `Slug` rich-text, downloads Notion file images to `site/content/images/<slug>/<block-id>.<ext>` (idempotent), rewrites markdown to `{static}/...`. Wipes `*.md` at run start. Duplicate slugs across rows abort with both page ids named.
 - Site: custom Pelican theme + `site/plugins/image_gallery.py` (groups consecutive images into `.gallery-N` blocks via `content_object_init` + BeautifulSoup) + lightbox JS.
 - `site/content/` is gitignored — Notion stays the editorial source.
 - `.env` (gitignored) holds `NOTION_TOKEN` + `NOTION_DATABASE_ID`.
-- `requirements.txt` pins pelican + beautifulsoup4.
+- `pyproject.toml` + `uv.lock` pin pelican, beautifulsoup4, and markdown (managed by uv).
 
 ## Theme summary
 - `site/theme/templates/{base,index,article,archives,page}.html`

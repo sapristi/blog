@@ -11,9 +11,8 @@ Personal blog. Notion is the editorial source; a small Node bridge produces mark
 ## Setup (one-time)
 
 ```bash
-# Python (Pelican)
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
+# Python (Pelican) — uv reads pyproject.toml + uv.lock, creates .venv/
+uv sync
 
 # Node bridge
 cd notion-bridge && npm install && cd ..
@@ -31,11 +30,13 @@ cp .env.example .env
 cd notion-bridge && npm run fetch
 
 # 2. Build static site
-cd ../site && rm -rf output && ../.venv/bin/pelican content -o output -s pelicanconf.py
+cd ../site && rm -rf output && uv run pelican content -o output -s pelicanconf.py
 
 # 3. Serve at http://localhost:8000/
-../.venv/bin/pelican --listen --port 8000 -o output
+uv run pelican --listen --port 8000 -o output
 ```
+
+`uv run` re-syncs dependencies on every invocation, so changes to `pyproject.toml` are picked up automatically.
 
 ## Project memory
 
