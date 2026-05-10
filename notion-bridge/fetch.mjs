@@ -64,6 +64,7 @@ async function queryDatabase(notion, databaseId) {
   do {
     const res = await notion.databases.query({
       database_id: databaseId,
+      filter: { property: "Status", status: { equals: "Published" } },
       start_cursor: cursor,
       page_size: 100,
     });

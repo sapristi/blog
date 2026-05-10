@@ -23,6 +23,15 @@ cp .env.example .env
 # In Notion, share the database with your integration (... → Connections → add).
 ```
 
+## Notion DB shape
+
+The bridge expects these properties on each row:
+- **Title** (title) — used for the post title; falls back to "Untitled".
+- **Status** (status) — must include a "Published" option. Only rows with `Status = Published` are fetched; everything else is treated as a draft and skipped server-side.
+- **Date** (date, optional) — also matched as `Published` or `PublishedAt`. Falls back to the page's `created_time`.
+- **Slug** (rich_text, optional) — overrides the slugified title when set.
+- **Cover** (page cover image, optional) — surfaces on list and article pages.
+
 ## Build & serve locally
 
 ```bash

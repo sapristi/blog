@@ -31,8 +31,6 @@ _No active milestone — pick the next from Upcoming._
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
-- [ ] Drafts vs published handling — distinguish draft and published posts in Notion, only publish the latter
-- [ ] Theme / styling decisions — pick or adapt a theme; default `notmyidea` is dated
 - [ ] Pick deployment target + first deploy — choose host (GitHub Pages / Netlify / Cloudflare Pages / self-host) and get the site live
 - [ ] One-command publish script — wrap fetch → build → deploy into a single manual command
 
@@ -42,12 +40,19 @@ _No active milestone — pick the next from Upcoming._
 - [ ] Non-image media handling (video / file / pdf / embed blocks) — same expiring-S3 issue likely applies | pri:med | added:2026-05-09
 - [ ] Orphan-image cleanup on slug/page changes (currently grows monotonically) | pri:low | added:2026-05-09
 - [ ] Bridge error handling — auth/share failures dump raw Notion response objects, noisy | pri:low | added:2026-05-09
+- [ ] Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty | pri:low | added:2026-05-10
 
 ## Completed
 <!-- Append-only. Record what you learned, not just what you did. -->
 <!-- Format: - YYYY-MM-DD: milestone name — key takeaway or outcome -->
 <!-- Completed milestones keep their Subtasks block inline as a record of what was done. -->
 
+- 2026-05-10: **Drafts vs published handling** — Added a server-side filter to the Notion database query: `{ property: "Status", status: { equals: "Published" } }`. Drafts never reach the bridge, so no image download or markdown write happens for them. ~2-line change inside `queryDatabase()`. Required Notion-side change: a property named exactly `Status` of type **Status** (not Select — the filter shape must match the property type, and the API rejects mismatches with a clear `validation_error`). Verified end-to-end: 5/5 Published → 5 .md files; flipped 2 to non-Published → 3 .md files (drafts correctly skipped); flipped back → 5 again. Documented the Notion DB shape in `CLAUDE.md`. Takeaway: the Notion API's filter type must match the property's type exactly, and the failure mode (clean validation error) means we don't need a defensive pre-check — surface it and let the user fix the DB.
+  - **Subtasks (record):**
+    - [x] Add Notion query filter for `Status == "Published"` in `notion-bridge/fetch.mjs`
+    - [x] Document the required Notion-side `Status` property in `CLAUDE.md`
+    - [x] User: add `Status` property (type Status, "Published" option) to Notion DB and mark all 5 existing pages "Published"
+    - [x] Verify: 5 Published → 5 fetched; 3 Published / 2 Draft → 3 fetched
 - 2026-05-10: **Multi-post rendering** — Replaced single `NOTION_PAGE_ID` with `NOTION_DATABASE_ID`; bridge now queries the database (paginated) and loops the existing per-page logic via an extracted `fetchPage()` helper. Wipes `*.md` at run start so Notion-side deletes/archives propagate; images dir untouched (orphan cleanup remains untriaged). Slug priority: explicit `Slug` rich-text property → slugified title → page id; duplicate slugs abort with both offenders named. Pelican's existing `index.html` / `archives.html` rendered the listing pages with zero theme work — paid off the "Pelican's stable extension points" pattern. Verified end-to-end: 5 posts × 67 images, deletion propagation simulated by stale-`.md` injection, slug-collision path reviewed by inspection (live test deferred — needs Notion-side dup). Takeaway: keeping the bridge thin (per the "Bridge thin, build layer thick" pattern) made this a ~50-line diff sitting cleanly on top of the per-page primitive.
   - **Subtasks (record):**
     - [x] Extract `fetchPage()` helper + read optional `Slug` property (pure refactor)
