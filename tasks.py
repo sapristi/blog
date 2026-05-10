@@ -32,6 +32,23 @@ def serve():
     )
 
 
+def deploy():
+    """Rebuild with publishconf.py (absolute URLs), force-push to gh-pages.
+
+    Force-push targets only the generated gh-pages branch, never main.
+    """
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
+    _run(
+        ["pelican", "content", "-o", str(OUTPUT), "-s", "publishconf.py"],
+        cwd=SITE,
+    )
+    _run(
+        ["ghp-import", "-n", "-p", "-f", "-b", "gh-pages", str(OUTPUT)],
+        cwd=REPO,
+    )
+
+
 def _run(cmd, cwd):
     try:
         subprocess.run(cmd, cwd=cwd, check=True)
