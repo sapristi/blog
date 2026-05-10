@@ -32,6 +32,7 @@ _No active milestone — pick the next from Upcoming._
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
 - [ ] One-command publish script — wrap fetch → build → deploy into a single manual command
+- [ ] Auto-deploy on push to `main` via GH Actions — needs `NOTION_TOKEN` repo secret + Pelican build. Parked from deploy milestone; only worth it once manual flow feels noisy.
 
 ## Untriaged
 <!-- Inbox for tasks not yet tied to a milestone, or cross-cutting work that belongs nowhere specific. -->
@@ -40,7 +41,6 @@ _No active milestone — pick the next from Upcoming._
 - [ ] Orphan-image cleanup on slug/page changes (currently grows monotonically) | pri:low | added:2026-05-09
 - [ ] Bridge error handling — auth/share failures dump raw Notion response objects, noisy | pri:low | added:2026-05-09
 - [ ] Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty | pri:low | added:2026-05-10
-- [ ] Auto-deploy on push to `main` via GH Actions (needs `NOTION_TOKEN` repo secret + Pelican build) — parked from deploy milestone, manual is fine for now | pri:med | added:2026-05-10
 
 ## Completed
 <!-- Append-only. Record what you learned, not just what you did. -->
