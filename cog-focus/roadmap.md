@@ -27,12 +27,7 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-**Multi-post rendering** — render a small set of Notion pages with an index/listing page (probably from a Notion database, not a single page id).
-
-Why this next: the goal is "posts (plural) appear on the live site"; right now the bridge only handles a single `NOTION_PAGE_ID`. Without this, drafts handling, deployment, and the publish wrapper all sit on top of a single-post pipeline. Pairs naturally with the drafts milestone (database queries are the same shape).
-
-### Subtasks
-<!-- Filled in after brainstorming. -->
+_No active milestone — pick the next from Upcoming._
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
@@ -53,6 +48,13 @@ Why this next: the goal is "posts (plural) appear on the live site"; right now t
 <!-- Format: - YYYY-MM-DD: milestone name — key takeaway or outcome -->
 <!-- Completed milestones keep their Subtasks block inline as a record of what was done. -->
 
+- 2026-05-10: **Multi-post rendering** — Replaced single `NOTION_PAGE_ID` with `NOTION_DATABASE_ID`; bridge now queries the database (paginated) and loops the existing per-page logic via an extracted `fetchPage()` helper. Wipes `*.md` at run start so Notion-side deletes/archives propagate; images dir untouched (orphan cleanup remains untriaged). Slug priority: explicit `Slug` rich-text property → slugified title → page id; duplicate slugs abort with both offenders named. Pelican's existing `index.html` / `archives.html` rendered the listing pages with zero theme work — paid off the "Pelican's stable extension points" pattern. Verified end-to-end: 5 posts × 67 images, deletion propagation simulated by stale-`.md` injection, slug-collision path reviewed by inspection (live test deferred — needs Notion-side dup). Takeaway: keeping the bridge thin (per the "Bridge thin, build layer thick" pattern) made this a ~50-line diff sitting cleanly on top of the per-page primitive.
+  - **Subtasks (record):**
+    - [x] Extract `fetchPage()` helper + read optional `Slug` property (pure refactor)
+    - [x] Add `queryDatabase()` paginated query, switch env to `NOTION_DATABASE_ID`, loop with duplicate-slug guard
+    - [x] Add `wipeMarkdown()` so Notion-side deletes propagate (images dir untouched)
+    - [x] Notion migration: convert page → database with 5 rows, swap env var
+    - [x] Verify spec gates 1–4 live; gate 5 (slug collision) reviewed by code inspection
 - 2026-05-09: **Theme / styling decisions** — Wrote a minimal in-tree custom theme (~6 files): base/index/article/archives/page templates + main.css. Pelican community-theme ecosystem is mostly abandoned (Elegant 2022, clean-blog 2020, Pneumatic gone); Flex is the only widely-used theme with recent commits but carries 1-maintainer risk. Custom won on longevity. Look-and-feel: 48rem reading column, Charter-led system-serif stack, light+dark via prefers-color-scheme, fleuron (❦) ornaments, drop cap on first paragraph, small-caps site title. Zero runtime font/CSS deps. Takeaway: for personal SSGs with a longevity bar, "write your own theme" is genuinely the lowest-maintenance path because the templating API and CSS itself don't churn.
   - **Subtasks (record):**
     - [x] Survey maintained Pelican themes → most dead; Flex viable but heavy
