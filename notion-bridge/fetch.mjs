@@ -119,7 +119,7 @@ async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
   });
 
   const blocks = await n2m.pageToMarkdown(page.id);
-  const body = n2m.toMarkdownString(blocks).parent ?? "";
+  const body = (n2m.toMarkdownString(blocks).parent ?? "").replace(/:onshape:\s*/g, "");
   const fmLines = [
     "Title: " + (title || "Untitled"),
     "Date: " + (date || new Date().toISOString().slice(0, 10)),
