@@ -17,6 +17,7 @@ MARKDOWN = {
         "markdown.extensions.codehilite": {"css_class": "highlight"},
         "markdown.extensions.extra": {},
         "markdown.extensions.meta": {},
+        "markdown.extensions.toc": {"permalink": False, "toc_depth": "1-3"},
     },
     "output_format": "html5",
 }

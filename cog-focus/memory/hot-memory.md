@@ -21,6 +21,7 @@
 ## Theme summary
 - `site/theme/templates/{base,index,article,archives,page}.html`
 - `site/theme/static/css/main.css` — 48rem column, Charter-led system serif, fleuron ornaments, drop cap, light+dark via prefers-color-scheme. No runtime font/CSS deps.
+- Numbered headings (CSS counters on `.post-body`, h1→"1.", h2→"1.1") and right-side TOC (≥1180px, fixed) with scroll-spy via `toc.js`. Markdown `toc` extension provides heading IDs.
 
 ## Top of Upcoming
 1. Multi-post rendering (Notion database → many pages, index)

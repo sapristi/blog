@@ -24,7 +24,10 @@
 
 * { box-sizing: border-box; }
 
-html { font-size: 18px; }
+html { font-size: 18px; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 
 body {
   margin: 0;
@@ -203,6 +206,105 @@ hr::before {
   font-size: 0.78rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* Numbered headings inside the article body (article title is unaffected) */
+.post-body { counter-reset: section; }
+.post-body h1 { counter-reset: subsection; counter-increment: section; }
+.post-body h2 { counter-increment: subsection; }
+.post-body h3 { counter-increment: subsubsection; }
+.post-body h1::before {
+  content: counter(section) ". ";
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.post-body h2::before {
+  content: counter(section) "." counter(subsection) " ";
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.post-body h3::before {
+  content: counter(section) "." counter(subsection) "." counter(subsubsection) " ";
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.post-body h1, .post-body h2, .post-body h3 { scroll-margin-top: 1.5rem; }
+
+/* Side table of contents (wide screens only) */
+.toc { display: none; }
+
+@media (min-width: 1180px) {
+  .toc {
+    display: block;
+    position: fixed;
+    top: 6rem;
+    left: calc(50% + var(--measure) / 2 + 2rem);
+    width: 14rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+}
+
+.toc::before {
+  content: "Contents";
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: toc-section;
+  border-left: 2px solid var(--rule);
+}
+.toc ol ol {
+  counter-reset: toc-subsection;
+  border-left: 0;
+  padding-left: 0;
+}
+.toc li { margin: 0; }
+.toc a {
+  display: block;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 0.18rem 0.7rem;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.toc li.is-h1 { counter-increment: toc-section; }
+.toc li.is-h1 > a::before {
+  content: counter(toc-section) ". ";
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc li.is-h2 { counter-increment: toc-subsection; }
+.toc li.is-h2 > a {
+  padding-left: 1.6rem;
+  font-size: 0.78rem;
+}
+.toc li.is-h2 > a::before {
+  content: counter(toc-section) "." counter(toc-subsection) " ";
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc a:hover { color: var(--text); }
+.toc a.is-visited { color: var(--text); }
+.toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
 }
 
 /* Drop cap on the first paragraph of an article */
