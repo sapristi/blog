@@ -27,19 +27,7 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-**Pick deployment target + first deploy** — get `https://sapristi.github.io/blog/` live via manual `uv run deploy`. Spec: `docs/superpowers/specs/2026-05-10-deployment-design.md`.
-
-Decisions locked: GitHub Pages (project site) · `ghp-import` to `gh-pages` branch · default github.io subdomain · no CI/automation yet.
-
-### Subtasks
-- [ ] Add `ghp-import` dep + `deploy` script to `pyproject.toml` | pri:high | added:2026-05-10
-- [ ] Create `site/publishconf.py` (inherits + absolute SITEURL, RELATIVE_URLS=False) | pri:high | added:2026-05-10
-- [ ] Add `deploy()` to `tasks.py` (publish-build + `ghp-import -n -p -f -b gh-pages`) | pri:high | added:2026-05-10
-- [ ] Local dry-run: `uv run build -s publishconf.py` → grep gates 4 & 6 pass before any push | pri:high | added:2026-05-10
-- [ ] `gh repo create sapristi/blog --public --source=. --remote=origin --push` | pri:high | added:2026-05-10
-- [ ] First `uv run deploy` → creates gh-pages branch | pri:high | added:2026-05-10
-- [ ] Enable Pages: `gh api -X POST /repos/sapristi/blog/pages -f source.branch=gh-pages -f source.path=/` | pri:high | added:2026-05-10
-- [ ] Verify gates 1–7 (incl. live `curl -sI` + visual smoke) | pri:high | added:2026-05-10
+_No active milestone — pick the next from Upcoming._
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
@@ -59,6 +47,16 @@ Decisions locked: GitHub Pages (project site) · `ghp-import` to `gh-pages` bran
 <!-- Format: - YYYY-MM-DD: milestone name — key takeaway or outcome -->
 <!-- Completed milestones keep their Subtasks block inline as a record of what was done. -->
 
+- 2026-05-10: **Pick deployment target + first deploy** — Live at https://sapristi.github.io/blog/ via `uv run deploy`. Stack locked on the longevity axis: GitHub Pages (~17y stable) + `ghp-import` (single-purpose, low-churn) + project-site flavor (no repo rename, reversible to custom domain later). Deploy is local-only: `site/publishconf.py` overrides `SITEURL`+`RELATIVE_URLS`, `tasks.py:deploy()` rebuilds and runs `ghp-import -n -p -f -b gh-pages site/output`. Force-pushing `gh-pages` is intended — it's a regenerated single-commit branch. No CI yet (parked in Untriaged); manual trigger matches the goal. **Three surprises worth remembering:** (1) Pelican 4.12's settings loader (`importlib.util.spec_from_file_location`) does NOT add the config dir to `sys.path`, so the canonical 4-line `publishconf.py` fails with `ModuleNotFoundError`; needed `sys.path.insert(0, str(Path(__file__).parent))` before the wildcard import. (2) GitHub auto-enables Pages when a `gh-pages` branch first appears via push — the `gh api POST /repos/.../pages` step from the plan returned 409 because the config was already correct. (3) The "Bridge thin, build layer thick" pattern held perfectly: zero bridge changes, zero theme changes; the gallery plugin's BS-inserted `<img>` tags picked up absolute URLs through Pelican's normal template-render rewriting. Live gates verified: root 200, CSS 200, image 200, zero `amazonaws` survivors, drop-cap/fleuron/gallery/toc markers present in served article HTML.
+  - **Subtasks (record):**
+    - [x] Add `ghp-import` dep + `deploy` script to `pyproject.toml` (1c8044d)
+    - [x] Create `site/publishconf.py` with `sys.path` fix for Pelican 4.12 (4e0a7b2)
+    - [x] Add `deploy()` to `tasks.py` (publish-build + `ghp-import -n -p -f -b gh-pages`) (7041b49)
+    - [x] Local dry-run: pre-flight build to /tmp + grep gates 4 & 6 (during T2)
+    - [x] `gh repo create sapristi/blog --public --source=. --remote=origin --push`
+    - [x] First `uv run deploy` → created gh-pages at 3ca3b840
+    - [x] Pages config auto-applied by GitHub on first gh-pages push (no manual API call needed)
+    - [x] Verify live gates: root 200, CSS 200, image 200, zero amazonaws, theme markers present in article HTML
 - 2026-05-10: **Drafts vs published handling** — Added a server-side filter to the Notion database query: `{ property: "Status", status: { equals: "Published" } }`. Drafts never reach the bridge, so no image download or markdown write happens for them. ~2-line change inside `queryDatabase()`. Required Notion-side change: a property named exactly `Status` of type **Status** (not Select — the filter shape must match the property type, and the API rejects mismatches with a clear `validation_error`). Verified end-to-end: 5/5 Published → 5 .md files; flipped 2 to non-Published → 3 .md files (drafts correctly skipped); flipped back → 5 again. Documented the Notion DB shape in `CLAUDE.md`. Takeaway: the Notion API's filter type must match the property's type exactly, and the failure mode (clean validation error) means we don't need a defensive pre-check — surface it and let the user fix the DB.
   - **Subtasks (record):**
     - [x] Add Notion query filter for `Status == "Published"` in `notion-bridge/fetch.mjs`

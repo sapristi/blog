@@ -2,35 +2,38 @@
 <!-- Rewrite freely. Keep under 50 lines. What matters right now for the goal. -->
 
 ## Where we are
-- Pipeline runs end-to-end **locally**, multi-post: Notion database → markdown + assets → Pelican HTML on `localhost:8000`. 5 posts in the test set; index page lists all.
-- Five milestones complete (SSG pick, image handling, theme/styling, multi-post rendering, drafts vs published) plus three ad-hoc polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
-- Drafts in Notion (`Status != "Published"`) are now filtered server-side at query time — they don't produce .md files or download images.
-- **Active milestone:** Pick deployment target + first deploy. Stack locked: GitHub Pages (project site at `sapristi.github.io/blog/`) · local build → `ghp-import` to `gh-pages` branch · default github.io subdomain · no CI. Spec: `docs/superpowers/specs/2026-05-10-deployment-design.md`.
+- Pipeline runs end-to-end **live**: Notion database → markdown + assets → Pelican HTML → `https://sapristi.github.io/blog/`. The goal's "I run a command, posts appear on the live site" is met for the manual-trigger shape.
+- Six milestones complete (SSG pick, image handling, theme/styling, multi-post, drafts vs published, **first deploy**) plus three polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
+- **No active milestone.** Remaining work is convenience (one-command publish wrapper) and durability (orphan image cleanup, error handling) — none are goal-critical.
 
 ## What works end-to-end
-1. `cd notion-bridge && npm run fetch` → wipes stale `*.md`, queries `NOTION_DATABASE_ID`, writes one `<slug>.md` per row + downloads images to `site/content/images/<slug>/`.
-2. `cd site && rm -rf output && uv run pelican content -o output -s pelicanconf.py` → builds with custom theme + gallery plugin.
-3. `uv run pelican --listen --port 8000 -o output` → serves it.
+1. `cd notion-bridge && npm run fetch` → wipes stale `*.md`, queries `NOTION_DATABASE_ID` filtered to `Status=Published`, writes one `<slug>.md` per row + downloads images to `site/content/images/<slug>/`.
+2. `uv run build` → builds with `pelicanconf.py` (RELATIVE_URLS=True, no SITEURL) into `site/output/` for `localhost:8000` preview.
+3. `uv run serve` → serves `site/output/` at http://localhost:8000/.
+4. `uv run deploy` → wipes `site/output/`, rebuilds with `publishconf.py` (absolute SITEURL=`https://sapristi.github.io/blog`, RELATIVE_URLS=False), then `ghp-import -n -p -f -b gh-pages site/output` force-pushes a fresh single-commit snapshot to `gh-pages` on `origin`. GitHub Pages serves from there.
 
-## Repo state (22 commits on `main`)
-- Bridge: `notion-bridge/fetch.mjs` (~210 lines) — `queryDatabase()` paginated query, filters server-side on `Status == "Published"` (Notion `status` property type) → loop `fetchPage()`. Per-row: extracts title/date/optional `Slug` rich-text, downloads Notion file images to `site/content/images/<slug>/<block-id>.<ext>` (idempotent), rewrites markdown to `{static}/...`. Wipes `*.md` at run start. Duplicate slugs across rows abort with both page ids named.
-- Site: custom Pelican theme + `site/plugins/image_gallery.py` (groups consecutive images into `.gallery-N` blocks via `content_object_init` + BeautifulSoup) + lightbox JS.
+## Repo state (post-deploy)
+- Remote: `origin → git@github.com:sapristi/blog.git` (public). `main` and `gh-pages` are the two long-lived branches.
+- Bridge: `notion-bridge/fetch.mjs` (~210 lines) — unchanged by deploy milestone.
+- Site: custom Pelican theme + gallery plugin + lightbox JS — unchanged by deploy milestone.
+- `site/publishconf.py` (new, 8 lines) — inherits from pelicanconf, overrides SITEURL + RELATIVE_URLS. Includes `sys.path.insert(0, str(Path(__file__).parent))` because Pelican 4.12's settings loader does NOT add the config dir to sys.path.
+- `tasks.py` — adds `deploy()` (rebuild + ghp-import). Force-push is hard-bound to `-b gh-pages` so it can never target `main`.
+- `pyproject.toml` — adds `ghp-import>=2.1.0` + `deploy = "tasks:deploy"` script entry.
 - `site/content/` is gitignored — Notion stays the editorial source.
-- `.env` (gitignored) holds `NOTION_TOKEN` + `NOTION_DATABASE_ID`.
-- `pyproject.toml` + `uv.lock` pin pelican, beautifulsoup4, and markdown (managed by uv).
 
-## Theme summary
+## Theme summary (unchanged)
 - `site/theme/templates/{base,index,article,archives,page}.html`
 - `site/theme/static/css/main.css` — 48rem column, Charter-led system serif, fleuron ornaments, drop cap, light+dark via prefers-color-scheme. No runtime font/CSS deps.
-- Numbered headings (CSS counters on `.post-body`, h1→"1.", h2→"1.1") and right-side TOC (≥1180px, fixed) with scroll-spy via `toc.js`. Markdown `toc` extension provides heading IDs.
-- Image galleries: 1-image → standalone `<figure>`, 2/3/4+ → `gallery-2`/`gallery-3`/`gallery-4` grid, lightbox on click (←/→/Esc, fade-out).
+- Numbered headings, right-side TOC (≥1180px), image galleries + lightbox.
 
 ## Top of Upcoming (in goal-utility order)
-1. **One-command publish wrapper** — fetch → build → deploy in one command. (Trivially close once deploy lands.)
+1. **One-command publish wrapper** — `uv run publish` that runs `fetch && deploy` in one call. Trivial.
+2. **GH Actions auto-deploy on push to `main`** — parked from deploy milestone. Adds CI yaml + `NOTION_TOKEN` secret. Only worth it once the manual flow feels noisy.
 
 ## Untriaged
 - Non-image media handling (video/file/pdf — same S3-expiry concern).
 - Orphan-image cleanup on slug changes.
 - Bridge error handling noisy on auth/share failures.
 - Live slug-collision verification (deferred from multi-post milestone).
-- Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty (caught during drafts milestone — wipe ran before the property-missing API error).
+- Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty.
+- Auto-deploy on push via GH Actions (parked from deploy milestone).
