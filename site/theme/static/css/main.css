@@ -3,6 +3,7 @@
   --muted: #6a6a6a;
   --bg: #fafaf7;
   --rule: #e6e4dd;
+  --rule-strong: #b8b4a4;
   --accent: #b3541e;
   --code-bg: #f0eee7;
   --measure: 48rem;
@@ -17,6 +18,7 @@
     --muted: #9a978d;
     --bg: #16181a;
     --rule: #2a2d31;
+    --rule-strong: #4a4f56;
     --accent: #d68a5c;
     --code-bg: #1f2225;
   }
@@ -158,7 +160,7 @@ hr::before {
 
 /* post list (index) */
 .post-list { list-style: none; padding: 0; margin: 0; }
-.post-list-item { padding-block: 1.8rem; border-bottom: 1px solid var(--rule); }
+.post-list-item { padding-block: 1.8rem; border-bottom: 2px solid var(--rule-strong); }
 .post-list-item:last-child { border-bottom: 0; }
 .post-list-link { display: block; text-decoration: none; color: inherit; }
 .post-list-link h2 { margin-block: 0.3rem 0.4rem; color: var(--text); }
