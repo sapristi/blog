@@ -18,55 +18,66 @@ const notion = new Client({ auth: token });
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
 const page = await notion.pages.retrieve({ page_id: pageId });
-const { title, date } = extractMeta(page);
+const result = await fetchPage(notion, n2m, page, contentDir, imagesDir);
+console.log(`wrote ${result.outPath}`);
 
-const slug = slugify(title || pageId);
-const pageImagesDir = join(imagesDir, slug);
+async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
+  const { title, date, slugOverride } = extractMeta(page);
+  const slug = slugOverride || slugify(title || page.id);
+  const pageImagesDir = join(imagesDir, slug);
 
-n2m.setCustomTransformer("image", async (block) => {
-  const img = block.image;
-  if (!img) return "";
-  const caption = (img.caption ?? []).map((t) => t.plain_text).join("");
-  const alt = caption;
+  let downloaded = 0;
+  let cached = 0;
 
-  if (img.type === "external" && img.external?.url) {
-    return `![${alt}](${img.external.url})`;
-  }
-  if (img.type !== "file" || !img.file?.url) return "";
+  n2m.setCustomTransformer("image", async (block) => {
+    const img = block.image;
+    if (!img) return "";
+    const caption = (img.caption ?? []).map((t) => t.plain_text).join("");
+    const alt = caption;
 
-  const url = img.file.url;
-  const ext = extensionFromUrl(url) || ".png";
-  const filename = `${block.id}${ext}`;
-  const localPath = join(pageImagesDir, filename);
-
-  if (!existsSync(localPath)) {
-    mkdirSync(pageImagesDir, { recursive: true });
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`image download failed (${res.status}): ${url}`);
+    if (img.type === "external" && img.external?.url) {
+      return `![${alt}](${img.external.url})`;
     }
-    const buf = Buffer.from(await res.arrayBuffer());
-    writeFileSync(localPath, buf);
-  }
+    if (img.type !== "file" || !img.file?.url) return "";
 
-  return `![${alt}]({static}/images/${slug}/${filename})`;
-});
+    const url = img.file.url;
+    const ext = extensionFromUrl(url) || ".png";
+    const filename = `${block.id}${ext}`;
+    const localPath = join(pageImagesDir, filename);
 
-const blocks = await n2m.pageToMarkdown(pageId);
-const body = n2m.toMarkdownString(blocks).parent ?? "";
-const frontMatter = [
-  "Title: " + (title || "Untitled"),
-  "Date: " + (date || new Date().toISOString().slice(0, 10)),
-  "Slug: " + slug,
-  "Status: published",
-  "",
-  "",
-].join("\n");
+    if (existsSync(localPath)) {
+      cached++;
+    } else {
+      mkdirSync(pageImagesDir, { recursive: true });
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`image download failed (${res.status}): ${url}`);
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      writeFileSync(localPath, buf);
+      downloaded++;
+    }
 
-mkdirSync(contentDir, { recursive: true });
-const outPath = resolve(contentDir, `${slug}.md`);
-writeFileSync(outPath, frontMatter + body);
-console.log(`wrote ${outPath}`);
+    return `![${alt}]({static}/images/${slug}/${filename})`;
+  });
+
+  const blocks = await n2m.pageToMarkdown(page.id);
+  const body = n2m.toMarkdownString(blocks).parent ?? "";
+  const frontMatter = [
+    "Title: " + (title || "Untitled"),
+    "Date: " + (date || new Date().toISOString().slice(0, 10)),
+    "Slug: " + slug,
+    "Status: published",
+    "",
+    "",
+  ].join("\n");
+
+  mkdirSync(contentDir, { recursive: true });
+  const outPath = resolve(contentDir, `${slug}.md`);
+  writeFileSync(outPath, frontMatter + body);
+
+  return { slug, outPath, downloaded, cached, page };
+}
 
 function required(name) {
   const v = process.env[name];
@@ -114,7 +125,12 @@ function extractMeta(page) {
   } else if (page.created_time) {
     date = page.created_time.slice(0, 10);
   }
-  return { title, date };
+  let slugOverride = "";
+  const slugProp = props.Slug;
+  if (slugProp?.type === "rich_text") {
+    slugOverride = (slugProp.rich_text ?? []).map((t) => t.plain_text).join("").trim();
+  }
+  return { title, date, slugOverride };
 }
 
 function extensionFromUrl(url) {
