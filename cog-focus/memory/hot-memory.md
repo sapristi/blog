@@ -8,8 +8,8 @@
 
 ## Where we are
 - Pipeline runs end-to-end **live**: Notion database → markdown + assets → Pelican HTML → `https://sapristi.github.io/blog/`. The goal's "I run a command, posts appear on the live site" is met for the manual-trigger shape.
-- Six milestones complete (SSG pick, image handling, theme/styling, multi-post, drafts vs published, **first deploy**) plus three polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
-- **No active milestone.** Remaining work is convenience (one-command publish wrapper) and durability (orphan image cleanup, error handling) — none are goal-critical.
+- Seven milestones complete (SSG pick, image handling, theme/styling, multi-post, drafts vs published, first deploy, **bridge hardening**) plus three polish features (image gallery + lightbox; numbered headings + side TOC; per-post cover images on list page).
+- **No active milestone.** Remaining work is convenience (one-command publish wrapper) and CI automation (GH Actions on push) — neither is goal-critical.
 
 ## What works end-to-end
 1. `cd notion-bridge && npm run fetch` → wipes stale `*.md`, queries `NOTION_DATABASE_ID` filtered to `Status=Published`, writes one `<slug>.md` per row + downloads images to `site/content/images/<slug>/`.
@@ -19,7 +19,7 @@
 
 ## Repo state (post-deploy)
 - Remote: `origin → git@github.com:sapristi/blog.git` (public). `main` and `gh-pages` are the two long-lived branches.
-- Bridge: `notion-bridge/fetch.mjs` (~210 lines) — unchanged by deploy milestone.
+- Bridge: `notion-bridge/fetch.mjs` (~270 lines) — hardened: wraps top-level in `async main()` so wipe runs after a successful query; success-path `cleanupOrphanImages()` removes per-slug dirs no longer in the run; `handleError()` maps Notion API codes (`unauthorized` / `object_not_found` / `validation_error`) to actionable messages; `BRIDGE_DEBUG=1` env opt-in shows raw error+stack.
 - Site: custom Pelican theme + gallery plugin + lightbox JS — unchanged by deploy milestone.
 - `site/publishconf.py` (new, 8 lines) — inherits from pelicanconf, overrides SITEURL + RELATIVE_URLS. Includes `sys.path.insert(0, str(Path(__file__).parent))` because Pelican 4.12's settings loader does NOT add the config dir to sys.path.
 - `tasks.py` — adds `deploy()` (rebuild + ghp-import). Force-push is hard-bound to `-b gh-pages` so it can never target `main`.
@@ -37,8 +37,4 @@
 
 ## Untriaged
 - Non-image media handling (video/file/pdf — same S3-expiry concern).
-- Orphan-image cleanup on slug changes.
-- Bridge error handling noisy on auth/share failures.
 - Live slug-collision verification (deferred from multi-post milestone).
-- Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty.
-- Auto-deploy on push via GH Actions (parked from deploy milestone).

@@ -1,6 +1,6 @@
 import { Client } from "@notionhq/client";
 import { NotionToMarkdown } from "notion-to-md";
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, rmSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,33 +17,78 @@ const imagesDir = resolve(contentDir, "images");
 const notion = new Client({ auth: token });
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
-const removed = wipeMarkdown(contentDir);
-if (removed > 0) console.log(`removed ${removed} stale .md file${removed === 1 ? "" : "s"}`);
+main().catch(handleError);
 
-const pages = await queryDatabase(notion, databaseId);
-let totalDownloaded = 0;
-let totalCached = 0;
-const slugs = new Map();
+async function main() {
+  const pages = await queryDatabase(notion, databaseId);
 
-for (const page of pages) {
-  const result = await fetchPage(notion, n2m, page, contentDir, imagesDir);
-  if (slugs.has(result.slug)) {
-    const prior = slugs.get(result.slug);
-    throw new Error(
-      `duplicate slug "${result.slug}" — pages ${prior.id} and ${result.page.id} ` +
-      `both produce this slug. Add a Slug property in Notion to disambiguate.`
-    );
+  const removed = wipeMarkdown(contentDir);
+  if (removed > 0) console.log(`removed ${removed} stale .md file${removed === 1 ? "" : "s"}`);
+
+  let totalDownloaded = 0;
+  let totalCached = 0;
+  const slugs = new Map();
+
+  for (const page of pages) {
+    const result = await fetchPage(notion, n2m, page, contentDir, imagesDir);
+    if (slugs.has(result.slug)) {
+      const prior = slugs.get(result.slug);
+      throw new Error(
+        `duplicate slug "${result.slug}" — pages ${prior.id} and ${result.page.id} ` +
+        `both produce this slug. Add a Slug property in Notion to disambiguate.`
+      );
+    }
+    slugs.set(result.slug, { id: result.page.id });
+    totalDownloaded += result.downloaded;
+    totalCached += result.cached;
+    console.log(`  wrote ${result.outPath}`);
   }
-  slugs.set(result.slug, { id: result.page.id });
-  totalDownloaded += result.downloaded;
-  totalCached += result.cached;
-  console.log(`  wrote ${result.outPath}`);
+
+  cleanupOrphanImages(imagesDir, new Set(slugs.keys()));
+
+  console.log(
+    `\nwrote ${pages.length} post${pages.length === 1 ? "" : "s"} ` +
+    `(${totalDownloaded} image${totalDownloaded === 1 ? "" : "s"} downloaded, ${totalCached} cached)`
+  );
 }
 
-console.log(
-  `\nwrote ${pages.length} post${pages.length === 1 ? "" : "s"} ` +
-  `(${totalDownloaded} image${totalDownloaded === 1 ? "" : "s"} downloaded, ${totalCached} cached)`
-);
+function handleError(err) {
+  const debug = process.env.BRIDGE_DEBUG === "1";
+  if (err?.code === "unauthorized") {
+    console.error("Notion auth failed: token is missing, invalid, or revoked.");
+    console.error("Check NOTION_TOKEN in .env.");
+  } else if (err?.code === "object_not_found") {
+    console.error("Notion database not found, or your integration isn't shared with it.");
+    console.error("Fix: in Notion, open the database → ... menu → Connections → add your integration.");
+    console.error("Also confirm NOTION_DATABASE_ID matches the database URL.");
+  } else if (err?.code === "validation_error") {
+    console.error("Notion API rejected the request: " + err.message);
+    console.error("Hint: the bridge filters by a `Status` property of type 'status' with a 'Published' option.");
+  } else {
+    console.error("Bridge failed: " + (err?.message ?? err));
+  }
+  if (debug) {
+    console.error("\n--- BRIDGE_DEBUG ---");
+    console.error(err);
+  } else {
+    console.error("(set BRIDGE_DEBUG=1 for full error)");
+  }
+  process.exit(1);
+}
+
+function cleanupOrphanImages(imagesDir, liveSlugs) {
+  if (!existsSync(imagesDir)) return 0;
+  const entries = readdirSync(imagesDir, { withFileTypes: true });
+  let removed = 0;
+  for (const e of entries) {
+    if (!e.isDirectory()) continue;
+    if (liveSlugs.has(e.name)) continue;
+    rmSync(join(imagesDir, e.name), { recursive: true, force: true });
+    removed++;
+  }
+  if (removed > 0) console.log(`removed ${removed} orphan image dir${removed === 1 ? "" : "s"}`);
+  return removed;
+}
 
 function wipeMarkdown(contentDir) {
   if (!existsSync(contentDir)) return 0;
@@ -108,7 +153,7 @@ async function fetchPage(notion, n2m, page, contentDir, imagesDir) {
       mkdirSync(pageImagesDir, { recursive: true });
       const res = await fetch(url);
       if (!res.ok) {
-        throw new Error(`image download failed (${res.status}): ${url}`);
+        throw new Error(`image download failed for slug "${slug}" (${res.status}): ${url}`);
       }
       const buf = Buffer.from(await res.arrayBuffer());
       writeFileSync(localPath, buf);
@@ -157,7 +202,7 @@ async function fetchCover(page, pageImagesDir, slug) {
   mkdirSync(pageImagesDir, { recursive: true });
   const res = await fetch(url);
   if (!res.ok) {
-    throw new Error(`cover download failed (${res.status}): ${url}`);
+    throw new Error(`cover download failed for slug "${slug}" (${res.status}): ${url}`);
   }
   const buf = Buffer.from(await res.arrayBuffer());
   writeFileSync(localPath, buf);

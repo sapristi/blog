@@ -32,11 +32,6 @@ _No active milestone — pick the next from Upcoming._
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
 - [ ] One-command publish script — wrap fetch → build → deploy into a single manual command
-- [ ] Bridge hardening — tighten failure modes and lifecycle on the Notion → markdown bridge
-  - **Subtasks**:
-    - [ ] Reorder bridge to `query → wipe → write` so a failed query doesn't leave `site/content/` empty | pri:low | added:2026-05-10
-    - [ ] Orphan-image cleanup on slug/page changes (currently grows monotonically) | pri:low | added:2026-05-09
-    - [ ] Bridge error handling — auth/share failures dump raw Notion response objects, noisy | pri:low | added:2026-05-09
 - [ ] Auto-deploy on push to `main` via GH Actions — needs `NOTION_TOKEN` repo secret + Pelican build. Parked from deploy milestone; only worth it once manual flow feels noisy.
 
 ## Untriaged
@@ -49,6 +44,7 @@ _No active milestone — pick the next from Upcoming._
 <!-- Format: - YYYY-MM-DD: milestone name — 1-line takeaway -->
 <!-- Drop subtask records and implementation details (files, commits, test counts) — those belong in git/observations. -->
 
+- 2026-05-11: Bridge hardening — wipe moves to after the Notion query (failed fetch no longer empties `site/content/`), orphan image dirs cleaned on success path, friendly error messages for `unauthorized` / `object_not_found` / `validation_error` with `BRIDGE_DEBUG=1` opt-in for raw output.
 - 2026-05-10: Pick deployment target + first deploy — GitHub Pages + `ghp-import` won on longevity; key gotcha: Pelican 4.12's settings loader doesn't add the config dir to `sys.path`, so `publishconf.py` needs an explicit insert before the wildcard import.
 - 2026-05-10: Drafts vs published handling — Server-side Notion filter on `Status == "Published"` keeps drafts out of the bridge entirely; the API's filter type must match the property type exactly, and its clean validation error makes a defensive pre-check unnecessary.
 - 2026-05-10: Multi-post rendering — Swapped single-page env for `NOTION_DATABASE_ID` and looped the existing per-page logic; keeping the bridge thin let Pelican's stock `index.html`/`archives.html` handle listings with zero theme work.
