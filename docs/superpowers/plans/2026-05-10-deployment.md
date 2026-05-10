@@ -130,14 +130,20 @@ This is the only "test before push" we have: we build with publishconf.py to a t
 
 - [ ] **Step 1: Create `site/publishconf.py`**
 
-Write exactly this content (4 lines):
+Write exactly this content:
 
 ```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
 from pelicanconf import *  # noqa: F401,F403
 
 SITEURL = "https://sapristi.github.io/blog"
 RELATIVE_URLS = False
 ```
+
+The `sys.path.insert` is required — Pelican 4.12 loads settings via `importlib.util.spec_from_file_location` and does not add the config directory to `sys.path`, so a bare `from pelicanconf import *` raises `ModuleNotFoundError`.
 
 - [ ] **Step 2: Ensure `site/content/` is fresh**
 

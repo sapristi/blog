@@ -40,6 +40,10 @@ uv run deploy   # publishconf.py → site/output/ → gh-pages push (new)
 ### New file: `site/publishconf.py`
 
 ```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
 from pelicanconf import *  # noqa: F401,F403
 
 SITEURL = "https://sapristi.github.io/blog"
@@ -47,6 +51,8 @@ RELATIVE_URLS = False
 ```
 
 Inherits everything; overrides only the two settings that change between local preview and live. Pelican rewrites `{static}/...` tokens to absolute URLs automatically.
+
+The `sys.path.insert` is required: Pelican 4.12's settings loader (`pelican.settings.load_source`) uses `importlib.util.spec_from_file_location`, which does **not** add the config file's directory to `sys.path`. A bare `from pelicanconf import *` raises `ModuleNotFoundError`. The two extra lines make `pelicanconf` importable as a sibling module.
 
 ### Modified: `pyproject.toml`
 
