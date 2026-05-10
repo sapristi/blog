@@ -1,6 +1,6 @@
 import { Client } from "@notionhq/client";
 import { NotionToMarkdown } from "notion-to-md";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,6 +16,9 @@ const imagesDir = resolve(contentDir, "images");
 
 const notion = new Client({ auth: token });
 const n2m = new NotionToMarkdown({ notionClient: notion });
+
+const removed = wipeMarkdown(contentDir);
+if (removed > 0) console.log(`removed ${removed} stale .md file${removed === 1 ? "" : "s"}`);
 
 const pages = await queryDatabase(notion, databaseId);
 let totalDownloaded = 0;
@@ -41,6 +44,19 @@ console.log(
   `\nwrote ${pages.length} post${pages.length === 1 ? "" : "s"} ` +
   `(${totalDownloaded} image${totalDownloaded === 1 ? "" : "s"} downloaded, ${totalCached} cached)`
 );
+
+function wipeMarkdown(contentDir) {
+  if (!existsSync(contentDir)) return 0;
+  const entries = readdirSync(contentDir, { withFileTypes: true });
+  let removed = 0;
+  for (const e of entries) {
+    if (e.isFile() && e.name.endsWith(".md")) {
+      unlinkSync(join(contentDir, e.name));
+      removed++;
+    }
+  }
+  return removed;
+}
 
 async function queryDatabase(notion, databaseId) {
   const pages = [];
