@@ -372,6 +372,46 @@ hr::before {
 
 .post-body figure { margin: 1.8rem 0; }
 .post-body figure img { margin: 0 auto; }
+
+/* Salon-wall mat: framed plate with fleuron ornaments.
+   Applied to standalone figures and to whole galleries (not gallery tiles). */
+.post-body > figure,
+.post-body .gallery {
+  position: relative;
+  padding: 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--bg);
+}
+.post-body > figure::before,
+.post-body > figure::after,
+.post-body .gallery::before,
+.post-body .gallery::after {
+  content: "❦";
+  position: absolute;
+  inset-inline-start: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 1.05em;
+  line-height: 1;
+  padding-inline: 0.45em;
+  z-index: 0;
+}
+.post-body > figure::before,
+.post-body .gallery::before {
+  inset-block-start: 0;
+  transform: translate(-50%, -50%);
+}
+.post-body > figure::after,
+.post-body .gallery::after {
+  inset-block-end: 0;
+  transform: translate(-50%, 50%) rotate(180deg);
+}
+.post-body > figure > img,
+.post-body .gallery > figure {
+  position: relative;
+  z-index: 1;
+}
 .post-body figcaption {
   font-family: var(--font-ui);
   text-align: center;
