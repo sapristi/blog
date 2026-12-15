@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>Blog - Mathias Millet</title><link href="https://sapristi.github.io/blog/new/" rel="alternate"/><link href="https://sapristi.github.io/blog/new/feeds/mathias-millet.atom.xml" rel="self"/><id>https://sapristi.github.io/blog/new/</id><updated>2026-12-15T00:00:00+01:00</updated><entry><title>Calendrier de l'avent</title><link href="https://sapristi.github.io/blog/new/calendrier-de-l-avent.html" rel="alternate"/><published>2026-12-15T00:00:00+01:00</published><updated>2026-12-15T00:00:00+01:00</updated><author><name>Mathias Millet</name></author><id>tag:sapristi.github.io,2026-12-15:/blog/new/calendrier-de-l-avent.html</id><summary type="html">&lt;h1 id="introduction"&gt;Introduction&lt;/h1&gt;
 &lt;p&gt;Calendrier de l'avent à construire soi même. Contient 24 emplacements.&lt;/p&gt;
-&lt;p&gt;Matériel nécessaire:
-- carton
-- craft gommé
-- papier (pour l'habillage extérieur)&lt;/p&gt;
+&lt;p class="lead-in"&gt;Matériel nécessaire:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;carton&lt;/li&gt;
+&lt;li&gt;craft gommé&lt;/li&gt;
+&lt;li&gt;papier (pour l'habillage extérieur)&lt;/li&gt;
+&lt;/ul&gt;
 &lt;p&gt;Le principe est de construire la structure suivante en carton:&lt;/p&gt;
 &lt;div class="gallery gallery-2"&gt;&lt;figure&gt;&lt;img alt="Structure interne" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/2026-11-21-16-59-17-789.jpg" width="398"/&gt;&lt;figcaption&gt;Structure interne&lt;/figcaption&gt;&lt;/figure&gt;&lt;figure&gt;&lt;img alt="Structure schématisée" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/caldendrier-avant-drawings-structure-interne.svg" width="392"/&gt;&lt;figcaption&gt;Structure schématisée&lt;/figcaption&gt;&lt;/figure&gt;&lt;/div&gt;
 
@@ -12,10 +14,12 @@
 &lt;h1 id="patron"&gt;Patron&lt;/h1&gt;
 &lt;p&gt;Pour la structure interne, on a besoin des parties …&lt;/p&gt;</summary><content type="html">&lt;h1 id="introduction"&gt;Introduction&lt;/h1&gt;
 &lt;p&gt;Calendrier de l'avent à construire soi même. Contient 24 emplacements.&lt;/p&gt;
-&lt;p&gt;Matériel nécessaire:
-- carton
-- craft gommé
-- papier (pour l'habillage extérieur)&lt;/p&gt;
+&lt;p class="lead-in"&gt;Matériel nécessaire:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;carton&lt;/li&gt;
+&lt;li&gt;craft gommé&lt;/li&gt;
+&lt;li&gt;papier (pour l'habillage extérieur)&lt;/li&gt;
+&lt;/ul&gt;
 &lt;p&gt;Le principe est de construire la structure suivante en carton:&lt;/p&gt;
 &lt;div class="gallery gallery-2"&gt;&lt;figure&gt;&lt;img alt="Structure interne" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/2026-11-21-16-59-17-789.jpg" width="398"/&gt;&lt;figcaption&gt;Structure interne&lt;/figcaption&gt;&lt;/figure&gt;&lt;figure&gt;&lt;img alt="Structure schématisée" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/caldendrier-avant-drawings-structure-interne.svg" width="392"/&gt;&lt;figcaption&gt;Structure schématisée&lt;/figcaption&gt;&lt;/figure&gt;&lt;/div&gt;
 
@@ -28,13 +32,17 @@
 &lt;li&gt;Les découpes en rose correspondent aux endroit où les morceaux de carton s'imbriquent (à angle droit). Adapter la largeur de la découpe à l'épaisseur du carton.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1 id="assemblage"&gt;Assemblage&lt;/h1&gt;
-&lt;p&gt;&lt;strong&gt;Étapes:&lt;/strong&gt;
-1. assembler les montants verticaux ensemble. 
-2. insérer les faces horizontales internes
-3. Ajouter enfin les faces haut/base&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Conseils:&lt;/strong&gt;
-- Utiliser du craft gommé à chaque étape pour consolider la structure. Attendre que la colle ait séché pour avancer.
-- Craft gommé: utiliser un morceau découpé de la manière suivante pour fixer des parties à angle droit. &lt;img alt="" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/caldendrier-avant-drawings-craft-gomme.svg" width="84"/&gt;&lt;/p&gt;
+&lt;p class="lead-in"&gt;&lt;strong&gt;Étapes:&lt;/strong&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;assembler les montants verticaux ensemble. &lt;/li&gt;
+&lt;li&gt;insérer les faces horizontales internes&lt;/li&gt;
+&lt;li&gt;Ajouter enfin les faces haut/base&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p class="lead-in"&gt;&lt;strong&gt;Conseils:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Utiliser du craft gommé à chaque étape pour consolider la structure. Attendre que la colle ait séché pour avancer.&lt;/li&gt;
+&lt;li&gt;Craft gommé: utiliser un morceau découpé de la manière suivante pour fixer des parties à angle droit. &lt;img alt="" src="https://sapristi.github.io/blog/new/images/calendrier-de-l-avent/caldendrier-avant-drawings-craft-gomme.svg" width="84"/&gt;&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2 id="emplacement-bonus"&gt;Emplacement bonus&lt;/h2&gt;
 &lt;p&gt;Découper un carré au centre de la face haut (ou bas), afin de fournir un grand emplacement bonus au centre de la structure.&lt;/p&gt;
 &lt;h1 id="habillage-remplissage"&gt;Habillage &amp;amp; remplissage&lt;/h1&gt;
