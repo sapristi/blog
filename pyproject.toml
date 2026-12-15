@@ -9,6 +9,7 @@ dependencies = [
     "markdown>=3.5",
     "ghp-import>=2.1.0",
     "pyyaml>=6.0",
+    "pillow>=11.0",
 ]
 
 [project.scripts]

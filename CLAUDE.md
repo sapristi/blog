@@ -24,7 +24,7 @@ cp .env.example .env   # optional: defaults are NOTES_DIR=~/Documents/Notes/Note
 - **slug** (optional) — overrides the slugified title.
 - **cover** (optional) — `"[[image.jpg]]"` or URL; shown on list and article pages.
 
-Conversion rules: image embeds `![[img.jpg|400|caption]]` → `![caption](...){: width="400" }`; Excalidraw embeds (whole drawing or `#^frame=` / `#^group=` / `#^area=`) → SVG rendered by `excalidraw.py` (pure Python, roughness 0 style, Excalifont from `fonts/`); other file embeds → download link; other note embeds are dropped with a warning; `%% comments %%` (incl. multi-column markers) are stripped; `[[Other post|text]]` → site link if that note is published, plain text otherwise.
+Conversion rules: image embeds `![[img.jpg|400|caption]]` → `![caption](...){: width="400" }`; Excalidraw embeds (whole drawing or `#^frame=` / `#^group=` / `#^area=`) → SVG rendered by `excalidraw.py` (pure Python, roughness 0 style, Excalifont from `fonts/`); raster images are re-encoded for the web (≤2000px, EXIF/GPS stripped, big opaque PNGs → JPEG; settings at top of `notes_bridge.py`, changing them re-encodes everything); other file embeds → download link; other note embeds are dropped with a warning; `%% comments %%` (incl. multi-column markers) are stripped; `[[Other post|text]]` → site link if that note is published, plain text otherwise.
 
 ## Build & serve locally
 

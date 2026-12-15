@@ -26,12 +26,19 @@ from datetime import date, datetime
 from pathlib import Path
 
 import yaml
+from PIL import Image, ImageOps
 
 import excalidraw
 
 REPO = Path(__file__).resolve().parent
 CONTENT = REPO / "site" / "content"
 IMAGES = CONTENT / "images"
+
+# Raster images are re-encoded for the web; GIF/SVG/etc. are copied as-is.
+RESIZABLE = {".png", ".jpg", ".jpeg", ".webp"}
+MAX_EDGE = 2000           # px, longest side (column is ~770px; lightbox shows larger)
+JPEG_QUALITY = 85
+PNG_TO_JPEG_BYTES = 1_000_000
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp"}
 
@@ -86,6 +93,7 @@ def run(notes_dir, vault, tag):
     if removed:
         print(f"removed {removed} stale .md file{'s' if removed != 1 else ''}")
 
+    _check_image_settings()
     copied = 0
     for p in posts:
         conv = _Converter(p, vault, files, links)
@@ -332,14 +340,73 @@ class _Converter:
     def _publish(self, src):
         if src not in self._names:
             dest_dir = IMAGES / self.slug
-            dest = dest_dir / _safe_filename(src.name)
             dest_dir.mkdir(parents=True, exist_ok=True)
-            st = src.stat()
-            if not dest.exists() or dest.stat().st_size != st.st_size or dest.stat().st_mtime < st.st_mtime:
-                shutil.copy2(src, dest)
-                self.copied += 1
+            dest = dest_dir / _safe_filename(src.name)
+            if src.suffix.lower() in RESIZABLE:
+                dest, written = _publish_image(src, dest)
+            else:
+                written = _stale(src, dest)
+                if written:
+                    shutil.copy2(src, dest)
+            self.copied += written
             self._names[src] = dest.name
         return f"{{static}}/images/{self.slug}/{self._names[src]}"
+
+
+# --- images ------------------------------------------------------------------
+
+def _stale(src, dest):
+    """True if dest is missing or wasn't produced from the current src (mtimes are synced)."""
+    return not dest.exists() or dest.stat().st_mtime_ns != src.stat().st_mtime_ns
+
+
+def _has_transparency(im):
+    """True if any pixel is actually transparent (screenshots often carry an opaque alpha channel)."""
+    if im.mode == "P" and "transparency" in im.info:
+        im = im.convert("RGBA")
+    if "A" not in im.getbands():
+        return False
+    return im.getchannel("A").getextrema()[0] < 255
+
+
+def _check_image_settings():
+    """Force re-encoding of every image when the processing settings change."""
+    stamp = CONTENT / ".image-settings"
+    current = f"v1 edge={MAX_EDGE} q={JPEG_QUALITY} png2jpg={PNG_TO_JPEG_BYTES}"
+    if stamp.exists() and stamp.read_text().strip() == current:
+        return
+    if IMAGES.exists():
+        shutil.rmtree(IMAGES)
+        print("image settings changed: re-encoding all images")
+    CONTENT.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(current + "\n")
+
+
+def _publish_image(src, dest):
+    """Write a web-sized copy of a raster image. Returns (dest path, written?).
+
+    Applies EXIF rotation, then drops all metadata (EXIF/GPS), fits the image
+    within MAX_EDGE px, and re-encodes opaque PNGs over PNG_TO_JPEG_BYTES as
+    JPEG (photos pasted as PNG are otherwise huge).
+    """
+    with Image.open(src) as im:
+        has_alpha = _has_transparency(im)
+        as_jpeg = dest.suffix == ".png" and not has_alpha and src.stat().st_size > PNG_TO_JPEG_BYTES
+        if as_jpeg:
+            dest = dest.with_suffix(".jpg")
+        if not _stale(src, dest):
+            return dest, False
+        im = ImageOps.exif_transpose(im)
+        im.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
+        if dest.suffix in (".jpg", ".jpeg"):
+            im.convert("RGB").save(dest, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
+        elif dest.suffix == ".webp":
+            im.save(dest, "WEBP", quality=JPEG_QUALITY)
+        else:
+            im.save(dest, "PNG", optimize=True)
+    st = src.stat()
+    os.utime(dest, ns=(st.st_atime_ns, st.st_mtime_ns))
+    return dest, True
 
 
 # --- housekeeping ------------------------------------------------------------
