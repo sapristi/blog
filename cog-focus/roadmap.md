@@ -34,7 +34,7 @@ Subtask format (shared everywhere):
 - [x] Import existing Notion posts into the vault as tagged notes | pri:high | added:2026-12-15
 - [x] Preview deploy at `/blog/new/` (`uv run deploy-preview`) to compare with live | pri:med | added:2026-12-15
 - [x] Excalidraw embeds → SVG via pure-Python renderer (`excalidraw.py`) | pri:med | added:2026-12-15
-- [ ] Compare preview vs live, then merge to `main` and `uv run deploy` (which also wipes `/new/`) | pri:high | added:2026-12-15
+- [x] Compare preview vs live, then merge to `main` and `uv run deploy` (which also wipes `/new/`) | pri:high | added:2026-12-15
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
@@ -58,3 +58,4 @@ Subtask format (shared everywhere):
 - 2026-05-09: Theme / styling decisions — Wrote a minimal in-tree custom theme because the Pelican community-theme ecosystem is largely abandoned; for personal SSGs under a longevity bar, rolling your own theme is the lowest-maintenance path since the templating API and CSS don't churn.
 - 2026-05-09: Image/asset handling — A custom notion-to-md `image` transformer downloads Notion-hosted images locally and emits `{static}` markdown, eliminating expiring S3 URLs from built HTML with no new deps.
 - 2026-05-09: Evaluate notion-to-md + SSG integration — The longevity constraint inverted the SSG choice from Astro back to Pelican (7+y on 4.x), and the Notion→MD→Pelican bridge turned out to be ~80 lines of Node — fewer moving parts than feared.
+- 2026-12-15 — **Obsidian vault as content source**: merged to `main`, deployed at root (`/new/` preview wiped). `deploy-preview` kept for future side-by-side checks.
