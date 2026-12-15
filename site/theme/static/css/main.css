@@ -362,7 +362,10 @@ hr::before {
   border-left-color: var(--accent);
 }
 
-/* Drop cap on the first paragraph of an article */
+/* Drop cap on the first paragraph of an article.
+   flow-root makes the paragraph contain the floated letter, so a short
+   (one-line) opening paragraph doesn't let it intrude into what follows. */
+.post-body > p:first-of-type { display: flow-root; }
 .post-body > p:first-of-type::first-letter {
   font-family: var(--font-body);
   float: left;
