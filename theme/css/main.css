@@ -129,6 +129,10 @@ h2 { font-size: 1.55rem; }
 h3 { font-size: 1.25rem; }
 
 p, ul, ol, blockquote, pre { margin-block: 1.1rem; }
+/* A list written right under its paragraph (no blank line, as Obsidian allows):
+   the bridge tags that paragraph .lead-in; keep the two visually together. */
+p.lead-in { margin-block-end: 0.25rem; }
+p.lead-in + ul, p.lead-in + ol { margin-block-start: 0; }
 
 blockquote {
   margin-inline: 0;
@@ -358,7 +362,10 @@ hr::before {
   border-left-color: var(--accent);
 }
 
-/* Drop cap on the first paragraph of an article */
+/* Drop cap on the first paragraph of an article.
+   flow-root makes the paragraph contain the floated letter, so a short
+   (one-line) opening paragraph doesn't let it intrude into what follows. */
+.post-body > p:first-of-type { display: flow-root; }
 .post-body > p:first-of-type::first-letter {
   font-family: var(--font-body);
   float: left;
