@@ -216,7 +216,7 @@ class _Converter:
             else:
                 chunk.append(line)
         out.append(self._convert_text("".join(chunk)))
-        return re.sub(r"\n{3,}", "\n\n", "".join(out))
+        return _strip_heading_numbers(re.sub(r"\n{3,}", "\n\n", "".join(out)))
 
     def _convert_text(self, text):
         text = COMMENT_RE.sub("", text)
@@ -264,6 +264,7 @@ class _Converter:
         slug = self.links.get(Path(name.strip()).stem.lower()) if name.strip() else self.slug
         if slug is None:
             return text  # unpublished note: keep the words, drop the link
+        heading = HEADING_NUMBER_RE.sub("", heading.strip())  # numbers are stripped from headings
         anchor = f"#{_slugify(heading)}" if heading and not heading.startswith("^") else ""
         if slug == self.slug and anchor:
             return f"[{text}]({anchor})"
@@ -351,6 +352,38 @@ class _Converter:
             self.copied += written
             self._names[src] = dest.name
         return f"{{static}}/images/{self.slug}/{self._names[src]}"
+
+
+# --- headings ----------------------------------------------------------------
+
+HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.*)$")
+HEADING_NUMBER_RE = re.compile(r"^(\d+(?:\.\d+)*)\.?[ \t]+(?=\S)")
+
+
+def _strip_heading_numbers(text):
+    """Drop numbers baked into headings by Obsidian's auto-numbering ("# 3.1 Foo" → "# Foo").
+
+    The theme numbers headings itself. Only applied when the note is clearly
+    auto-numbered: every heading has a number prefix and the first one is "1",
+    so a lone heading like "# 2024 review" is left alone.
+    """
+    lines = text.split("\n")
+    headings, fence = [], None
+    for i, line in enumerate(lines):
+        m = FENCE_RE.match(line)
+        if fence is None and m:
+            fence = m.group(1)
+        elif fence is not None:
+            if line.strip().startswith(fence):
+                fence = None
+        elif (h := HEADING_RE.match(line)):
+            headings.append((i, h))
+    numbers = [HEADING_NUMBER_RE.match(h.group(2)) for _, h in headings]
+    if not numbers or not all(numbers) or numbers[0].group(1) != "1":
+        return text
+    for (i, h), n in zip(headings, numbers):
+        lines[i] = f"{h.group(1)} {h.group(2)[n.end():]}"
+    return "\n".join(lines)
 
 
 # --- images ------------------------------------------------------------------
