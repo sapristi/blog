@@ -7,13 +7,15 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 SITE = REPO / "site"
-BRIDGE = REPO / "notion-bridge"
 OUTPUT = SITE / "output"
 PORT = "8000"
 
 
 def fetch():
-    _run(["npm", "run", "fetch"], cwd=BRIDGE)
+    """Copy notes tagged for the blog from the Obsidian vault into site/content/."""
+    import notes_bridge
+
+    notes_bridge.main()
 
 
 def build():
