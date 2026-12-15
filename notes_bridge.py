@@ -27,6 +27,8 @@ from pathlib import Path
 
 import yaml
 
+import excalidraw
+
 REPO = Path(__file__).resolve().parent
 CONTENT = REPO / "site" / "content"
 IMAGES = CONTENT / "images"
@@ -189,7 +191,7 @@ class _Converter:
         self.links = links
         self.copied = 0
         self.warnings = []
-        self._names = {}  # source path → served filename
+        self._names = {}  # source path (or (drawing, ref)) → served filename
 
     def convert(self, body):
         out, chunk, in_fence = [], [], None
@@ -227,15 +229,22 @@ class _Converter:
 
     def _embed(self, m):
         target, *opts = m.group(1).split("|")
-        name = target.split("#")[0].strip()
-        caption = next((o.strip() for o in reversed(opts) if not SIZE_RE.match(o.strip())), "")
-        src = self._resolve(name)
+        name, _, ref = target.partition("#")
+        opts = [o.strip() for o in opts]
+        caption = next((o for o in reversed(opts) if not SIZE_RE.match(o)), "")
+        width = next((o.split("x")[0] for o in opts if SIZE_RE.match(o)), None)
+        size = f'{{: width="{width}" }}' if width else ""
+        src = self._resolve(name.strip())
         if src is None:
             self.warnings.append(f"embed not found: ![[{m.group(1)}]]")
             return ""
         if src.suffix.lower() in IMAGE_EXTS:
-            return f"![{caption}]({self._publish(src)})"
+            return f"![{caption}]({self._publish(src)}){size}"
         if src.suffix == ".md":
+            fm, _ = _split_frontmatter(src)
+            if excalidraw.is_drawing(src, fm):
+                url = self._publish_drawing(src, ref.strip())
+                return f"![{caption}]({url}){size}" if url else ""
             self.warnings.append(f"note embeds are not supported (dropped): ![[{m.group(1)}]]")
             return ""
         return f"[{caption or src.name}]({self._publish(src)})"
@@ -299,6 +308,26 @@ class _Converter:
         # Obsidian prefers a match closest to the linking note.
         here = self.post["path"].parent
         return min(candidates, key=lambda p: (here not in p.parents, len(p.parts)))
+
+    def _publish_drawing(self, src, ref):
+        """Render an Excalidraw drawing (or one frame/group/area of it) to SVG."""
+        key = (src, ref)
+        if key not in self._names:
+            try:
+                scene, embedded = excalidraw.load_scene(src.read_text(encoding="utf-8"))
+                svg = excalidraw.render_svg(scene, embedded, ref, self._resolve)
+            except (excalidraw.DrawingError, ValueError, KeyError) as e:
+                self.warnings.append(f"drawing '{src.stem}#{ref}' not rendered: {e}")
+                return None
+            stem = _slugify(src.stem.removesuffix(".excalidraw"))
+            suffix = "-" + _slugify(ref.lstrip("^").partition("=")[2]) if ref else ""
+            dest = IMAGES / self.slug / f"{stem}{suffix}.svg"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or dest.read_text(encoding="utf-8") != svg:
+                dest.write_text(svg, encoding="utf-8")
+                self.copied += 1
+            self._names[key] = dest.name
+        return f"{{static}}/images/{self.slug}/{self._names[key]}"
 
     def _publish(self, src):
         if src not in self._names:

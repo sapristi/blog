@@ -33,7 +33,7 @@ Subtask format (shared everywhere):
 - [x] `notes_bridge.py` replaces the Node Notion bridge | pri:high | added:2026-12-15
 - [x] Import existing Notion posts into the vault as tagged notes | pri:high | added:2026-12-15
 - [x] Preview deploy at `/blog/new/` (`uv run deploy-preview`) to compare with live | pri:med | added:2026-12-15
-- [ ] Excalidraw embeds → exported images (research in progress) | pri:med | added:2026-12-15
+- [x] Excalidraw embeds → SVG via pure-Python renderer (`excalidraw.py`) | pri:med | added:2026-12-15
 - [ ] Compare preview vs live, then merge to `main` and `uv run deploy` (which also wipes `/new/`) | pri:high | added:2026-12-15
 
 ## Upcoming
