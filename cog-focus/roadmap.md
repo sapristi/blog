@@ -3,7 +3,9 @@
 ## Goal
 <!-- LOCKED: edit only on deliberate pivot. Ask the user before changing this section. -->
 
-**What:** Automate building and deploying static pages for a personal blog, with Notion as the content source.
+**What:** Automate building and deploying static pages for a personal blog, with my Obsidian vault (notes tagged `blog`) as the content source.
+
+_Pivot 2026-12-15: content source moved from Notion to the Obsidian vault (user decision)._
 
 **Why:** Get the blog actually working and shipping — remove the pipeline as something I have to think about.
 
@@ -27,12 +29,17 @@ Subtask format (shared everywhere):
 ## Active Milestone
 <!-- What you're working on now. Rewrite freely when the milestone changes. -->
 
-_No active milestone — pick the next from Upcoming._
+**Switch content source to Obsidian vault** (branch `obsidian-source`)
+- [x] `notes_bridge.py` replaces the Node Notion bridge | pri:high | added:2026-12-15
+- [x] Import existing Notion posts into the vault as tagged notes | pri:high | added:2026-12-15
+- [x] Preview deploy at `/blog/new/` (`uv run deploy-preview`) to compare with live | pri:med | added:2026-12-15
+- [ ] Excalidraw embeds → exported images (research in progress) | pri:med | added:2026-12-15
+- [ ] Compare preview vs live, then merge to `main` and `uv run deploy` (which also wipes `/new/`) | pri:high | added:2026-12-15
 
 ## Upcoming
 <!-- Ordered best-guess of what comes next. Will change as you learn. -->
 - [ ] One-command publish script — wrap fetch → build → deploy into a single manual command
-- [ ] Auto-deploy on push to `main` via GH Actions — needs `NOTION_TOKEN` repo secret + Pelican build. Parked from deploy milestone; only worth it once manual flow feels noisy.
+- [ ] Auto-deploy on push to `main` via GH Actions — vault lives outside the repo, so CI would need the notes synced somewhere it can read. Parked from deploy milestone; only worth it once manual flow feels noisy.
 
 ## Untriaged
 <!-- Inbox for tasks not yet tied to a milestone, or cross-cutting work that belongs nowhere specific. -->

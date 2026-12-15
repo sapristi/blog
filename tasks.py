@@ -51,6 +51,30 @@ def deploy():
     )
 
 
+PREVIEW_PREFIX = "new"
+
+
+def deploy_preview():
+    """Publish a side-by-side preview at <SITEURL>/new/, keeping the live root.
+
+    ghp-import's --prefix only replaces files under that prefix; no force-push.
+    """
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
+    _run(
+        [
+            "pelican", "content", "-o", str(OUTPUT), "-s", "publishconf.py",
+            "-e", f'SITEURL="https://sapristi.github.io/blog/{PREVIEW_PREFIX}"',
+        ],
+        cwd=SITE,
+    )
+    _run(
+        ["ghp-import", "-n", "-p", "-x", PREVIEW_PREFIX, "-b", "gh-pages",
+         "-m", "Preview build", str(OUTPUT)],
+        cwd=REPO,
+    )
+
+
 def _run(cmd, cwd):
     try:
         subprocess.run(cmd, cwd=cwd, check=True)

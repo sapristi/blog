@@ -16,6 +16,7 @@ fetch = "tasks:fetch"
 build = "tasks:build"
 serve = "tasks:serve"
 deploy = "tasks:deploy"
+deploy-preview = "tasks:deploy_preview"
 
 [build-system]
 requires = ["hatchling"]
