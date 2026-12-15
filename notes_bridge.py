@@ -216,7 +216,8 @@ class _Converter:
             else:
                 chunk.append(line)
         out.append(self._convert_text("".join(chunk)))
-        return _strip_heading_numbers(re.sub(r"\n{3,}", "\n\n", "".join(out)))
+        text = re.sub(r"\n{3,}", "\n\n", "".join(out))
+        return _strip_heading_numbers(_separate_lists(text))
 
     def _convert_text(self, text):
         text = COMMENT_RE.sub("", text)
@@ -352,6 +353,38 @@ class _Converter:
             self.copied += written
             self._names[src] = dest.name
         return f"{{static}}/images/{self.slug}/{self._names[src]}"
+
+
+# --- lists -------------------------------------------------------------------
+
+LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+NOT_PARAGRAPH_RE = re.compile(r"^[ \t]*(?:#|>|\||\{:)")
+
+
+def _separate_lists(text):
+    """Let a list start right under a paragraph line, as Obsidian allows.
+
+    Python-Markdown needs a blank line before a list, otherwise the items are
+    folded into the paragraph text. Insert it, and tag the paragraph with
+    `.lead-in` so the theme keeps it visually attached to its list.
+    """
+    out, fence, prev, in_list = [], None, "", False
+    for line in text.split("\n"):
+        m = FENCE_RE.match(line)
+        if fence is not None:
+            if line.strip().startswith(fence):
+                fence = None
+        elif m:
+            fence, in_list = m.group(1), False
+        elif LIST_ITEM_RE.match(line):
+            if prev.strip() and not in_list and not NOT_PARAGRAPH_RE.match(prev):
+                out += ["{: .lead-in }", ""]
+            in_list = True
+        elif not line.strip():
+            in_list = False
+        out.append(line)
+        prev = line
+    return "\n".join(out)
 
 
 # --- headings ----------------------------------------------------------------
